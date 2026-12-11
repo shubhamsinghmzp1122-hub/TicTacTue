@@ -139,7 +139,9 @@ Every move can trigger GPU-optimized visual & Web Audio sound effects, testable 
   <a href="https://instagram.com/i_am_shubham_singh_0001">
     <img src="https://img.shields.io/badge/Instagram-@i__am__shubham__singh__0001-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" />
   </a>
-  <img src="https://img.shields.io/badge/WhatsApp-@i__am__shubham__singh__0001-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp" />
+  <a href="https://wa.me/qr/CD3BQFJWW2NBK1">
+    <img src="https://img.shields.io/badge/WhatsApp-@i__am__shubham__singh__0001-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp" />
+  </a>
   <a href="https://github.com/shubhamsinghmzp1122-hub">
     <img src="https://img.shields.io/badge/GitHub-shubhamsinghmzp1122--hub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
   </a>
