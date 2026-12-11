@@ -114,3 +114,20 @@ TicTacTue/
     ├── social.js       # Friends list, requests & leaderboard handlers
     ├── themes.js       # Theme switcher & Live Weather video pack manager
     └── vfx.js          # 10-engine, 44-effect Canvas & DOM VFX system
+
+
+
+
+​📬 Connect with the Developer
+​<p>
+<a href="https://instagram.com/i_am_shubham_singh_0001">
+<img src="https://img.shields.io/badge/Instagram-@i__am__shubham__singh__0001-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" />
+</a>
+<img src="https://img.shields.io/badge/WhatsApp-@i__am__shubham__singh__0001-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp" />
+<a href="https://github.com/shubhamsinghmzp1122-hub">
+<img src="https://img.shields.io/badge/GitHub-shubhamsinghmzp1122--hub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
+</a>
+</p>
+​<div align="center">
+​⭐ If you enjoy playing Tic Tac Tue, consider starring this repository! ⭐
+​</div>
