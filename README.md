@@ -9,7 +9,7 @@
 <!-- BIG HERO PLAY & INSTALL BUTTONS -->
 <p>
   <a href="https://shubhamsinghmzp1122-hub.github.io/TicTacTue/">
-    <img src="https://img.shields.io/badge/%E2%96%B6%20%20PLAY%20TIC%20TAC%20TUE%20LIVE%20%20%E2%9A%A1-00E5FF?style=for-the-badge" height="54" alt="Play Tic Tac Tue Live" />
+    <img src="https://img.shields.io/badge/%E2%96%B6%20%20PLAY%20TIC%20TAC%20TUE%20LIVE%20%20%E2%9A%A1-00B4D8?style=for-the-badge" height="54" alt="Play Tic Tac Tue Live" />
   </a>
 </p>
 
@@ -95,22 +95,60 @@ Every move can trigger GPU-optimized visual & Web Audio sound effects, testable 
 
 ## 🗂️ Modular Project Architecture
 
-```text
-TicTacTue/
-├── index.html          # Main application layout, modals & VFX testing arena
-├── style.css           # Neon UI, themes, 3D holo & responsive styles
-├── game.js             # Core game loop, matchmaking, WebRTC, XP & cloud sync
+<pre><code>TicTacTue/
+├── index.html          # Main application layout, modals &amp; VFX testing arena
+├── style.css           # Neon UI, themes, 3D holo &amp; responsive styles
+├── game.js             # Core game loop, matchmaking, WebRTC, XP &amp; cloud sync
 ├── sw.js               # 3-layer Service Worker (Network-First + Cache + Video cache protection)
-├── manifest.json       # PWA configuration & app shortcuts
+├── manifest.json       # PWA configuration &amp; app shortcuts
 ├── offline.html        # Minimal offline fallback with hidden mini Tic-Tac-Toe
 ├── trap.js             # Lightweight anti-devtools guard
 └── js/
-    ├── firebase.js     # Firebase App, Auth, Firestore & RTDB initialization
+    ├── firebase.js     # Firebase App, Auth, Firestore &amp; RTDB initialization
     ├── ai.js           # Multi-level Alpha-Beta AI engine
-    ├── audio.js        # Procedural Web Audio synthesizer & Master FX audio
-    ├── badges.js       # Player rank badges & HTML formatters
-    ├── modes.js        # Ultimate Local & 3s Blitz timer engines
-    ├── offline.js      # Centralized offline state controller & capture-phase click guard
-    ├── social.js       # Friends list, requests & leaderboard handlers
-    ├── themes.js       # Theme switcher & Live Weather video pack manager
-    └── vfx.js          # 10-engine, 44-effect Canvas & DOM VFX system
+    ├── audio.js        # Procedural Web Audio synthesizer &amp; Master FX audio
+    ├── badges.js       # Player rank badges &amp; HTML formatters
+    ├── modes.js        # Ultimate Local &amp; 3s Blitz timer engines
+    ├── offline.js      # Centralized offline state controller &amp; capture-phase click guard
+    ├── social.js       # Friends list, requests &amp; leaderboard handlers
+    ├── themes.js       # Theme switcher &amp; Live Weather video pack manager
+    └── vfx.js          # 10-engine, 44-effect Canvas &amp; DOM VFX system</code></pre>
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript (ES6 Modules) |
+| **Graphics & Audio** | HTML5 Canvas 2D API, CSS 3D Transforms, Web Audio API |
+| **Backend & Auth** | Firebase Anonymous Auth, Cloud Firestore, Realtime Database |
+| **Real-Time Media** | WebRTC (`RTCPeerConnection` + Google STUN servers) |
+| **Offline & Hosting** | Service Workers, Cache API, PWA Manifest, GitHub Pages |
+
+---
+
+## 👨‍💻 Developer & Credits
+
+* **Lead & Solo Developer:** [**Shubham Singh**](https://github.com/shubhamsinghmzp1122-hub) — Architecture, Gameplay Logic, Multiplayer/WebRTC, 44-VFX Engine, Offline PWA & UI/UX.
+* **Full Supporters:** **Arpit**, **Abhishek**, and **Kartik** — Thank you for the continuous support, feedback, and motivation throughout the project!
+
+### 📬 Connect with the Developer
+
+<p>
+  <a href="https://instagram.com/i_am_shubham_singh_0001">
+    <img src="https://img.shields.io/badge/Instagram-@i__am__shubham__singh__0001-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" />
+  </a>
+  <img src="https://img.shields.io/badge/WhatsApp-@i__am__shubham__singh__0001-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp" />
+  <a href="https://github.com/shubhamsinghmzp1122-hub">
+    <img src="https://img.shields.io/badge/GitHub-shubhamsinghmzp1122--hub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
+  </a>
+</p>
+
+---
+
+<div align="center">
+
+⭐ **If you enjoy playing Tic Tac Tue, consider starring this repository!** ⭐
+
+</div>
