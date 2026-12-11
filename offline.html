@@ -1,7 +1,470 @@
 <!DOCTYPE html>
-<html>
-<body style="background: black; color: #00ffff; text-align: center; margin-top: 50px;">
-    <h1>You are Offline! 🦖</h1>
-    <p>Please connect to the internet to play Tic-Tac-Toe.</p>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Offline — Tic Tac Tue</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f1014;
+      color: #e6e7ec;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+    }
+    .offline-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: #1a1c24;
+      border: 1px solid #2b2e3b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #8f95a8;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #f3f4f7;
+    }
+    .desc {
+      margin: 0 0 22px;
+      font-size: 13px;
+      color: #8f95a8;
+      line-height: 1.45;
+    }
+    .refresh-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #eceef4;
+      color: #111217;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .refresh-btn:active {
+      transform: scale(0.98);
+      background: #d8dbe4;
+    }
+    .refresh-btn.online-ready {
+      background: #22c55e;
+      color: #08120b;
+    }
+    .refresh-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .spin {
+      animation: spin 0.65s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .retry-note {
+      min-height: 18px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #7c8296;
+    }
+    .mini-trigger-btn {
+      display: none;
+      margin: 14px auto 0;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid #2d3040;
+      background: #171922;
+      color: #b8bdd0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-trigger-btn:active {
+      background: #202330;
+    }
+
+    /* Compact Normal Mini-Game */
+    .mini-game {
+      display: none;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #222531;
+    }
+    .game-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6d7285;
+    }
+    .switch-wrap span.active-mode {
+      color: #e6e7ec;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      cursor: pointer;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #272a36;
+      border: 1px solid #383c4d;
+      border-radius: 22px;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 2px;
+      top: 2px;
+      background: #d8dce8;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+    .reset-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #2d3040;
+      background: #171922;
+      color: #b8bdd0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-btn:active {
+      background: #232635;
+    }
+    .turn-info {
+      font-size: 13px;
+      color: #a9afc2;
+      margin-bottom: 10px;
+      min-height: 18px;
+      font-weight: 600;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 240px;
+      margin: 0 auto;
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: #171922;
+      border: 1px solid #2a2d3a;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cell:active {
+      background: #1f222e;
+    }
+    .cell.o { color: #7dd3fc; }
+    .cell.x { color: #fca5a5; }
+    .cell.win {
+      background: #222636;
+      border-color: #6b728e;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="offline-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+        <line x1="12" y1="20" x2="12.01" y2="20"></line>
+      </svg>
+    </div>
+
+    <h1>You are Offline</h1>
+    <p class="desc">Internet connection nahi hai. Connection check karke refresh karein.</p>
+
+    <button id="refreshBtn" class="refresh-btn">
+      <svg id="refreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+        <polyline points="21 3 21 9 15 9"></polyline>
+      </svg>
+      <span id="refreshText">Refresh</span>
+    </button>
+
+    <div id="retryNote" class="retry-note"></div>
+
+    <button id="showGameBtn" class="mini-trigger-btn">Play Mini Game</button>
+
+    <div id="miniGame" class="mini-game">
+      <div class="game-bar">
+        <div class="switch-wrap">
+          <span id="lblAi" class="active-mode">AI</span>
+          <label class="switch">
+            <input type="checkbox" id="modeToggle" />
+            <span class="slider"></span>
+          </label>
+          <span id="lbl2p">2P</span>
+        </div>
+        <button id="resetBtn" class="reset-btn">Reset</button>
+      </div>
+
+      <div id="turnInfo" class="turn-info">Your turn (O)</div>
+      <div id="miniBoard" class="board"></div>
+    </div>
+  </div>
+
+  <script>
+    const refreshBtn = document.getElementById("refreshBtn");
+    const refreshIcon = document.getElementById("refreshIcon");
+    const refreshText = document.getElementById("refreshText");
+    const retryNote = document.getElementById("retryNote");
+    const showGameBtn = document.getElementById("showGameBtn");
+    const miniGame = document.getElementById("miniGame");
+
+    const modeToggle = document.getElementById("modeToggle");
+    const lblAi = document.getElementById("lblAi");
+    const lbl2p = document.getElementById("lbl2p");
+    const turnInfo = document.getElementById("turnInfo");
+    const miniBoard = document.getElementById("miniBoard");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let checking = false;
+    let gameOpened = false;
+
+    function openMainApp() {
+      if (window.location.pathname.endsWith("offline.html")) {
+        window.location.href = "./";
+      } else {
+        window.location.reload();
+      }
+    }
+
+    async function checkRealConnection() {
+      if (!navigator.onLine) return false;
+      try {
+        // HEAD request SW cache ko bypass karta hai, real net check hota hai
+        const res = await fetch("./?ping=" + Date.now(), {
+          method: "HEAD",
+          cache: "no-store"
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    refreshBtn.onclick = async () => {
+      if (checking) return;
+      checking = true;
+      refreshIcon.classList.add("spin");
+      refreshText.textContent = "Checking...";
+      retryNote.textContent = "";
+
+      const [isConnected] = await Promise.all([
+        checkRealConnection(),
+        new Promise((r) => setTimeout(r, 450))
+      ]);
+
+      refreshIcon.classList.remove("spin");
+      checking = false;
+
+      if (isConnected) {
+        openMainApp();
+      } else {
+        refreshText.textContent = "Refresh";
+        retryNote.textContent = "Abhi bhi offline ho.";
+        if (!gameOpened) {
+          showGameBtn.style.display = "inline-block";
+        }
+      }
+    };
+
+    showGameBtn.onclick = () => {
+      gameOpened = true;
+      showGameBtn.style.display = "none";
+      retryNote.textContent = "";
+      miniGame.style.display = "block";
+      resetRound();
+    };
+
+    window.addEventListener("online", () => {
+      refreshBtn.classList.add("online-ready");
+      refreshText.textContent = "Back Online — Refresh";
+      retryNote.textContent = "";
+    });
+
+    window.addEventListener("offline", () => {
+      refreshBtn.classList.remove("online-ready");
+      refreshText.textContent = "Refresh";
+    });
+
+    // --- Minimal Tic-Tac-Toe (Random AI / 2P Switch) ---
+    const WIN_COMBOS = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+
+    let isTwoPlayer = false;
+    let board = Array(9).fill("");
+    let current = "O";
+    let gameOver = false;
+    let aiWaiting = false;
+    let aiTimer = null;
+
+    function getWinCombo() {
+      for (const combo of WIN_COMBOS) {
+        const [a, b, c] = combo;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return combo;
+        }
+      }
+      return null;
+    }
+
+    function updateStatus() {
+      if (isTwoPlayer) {
+        turnInfo.textContent = `Player ${current}'s turn`;
+      } else {
+        turnInfo.textContent = current === "O" ? "Your turn (O)" : "AI's turn...";
+      }
+    }
+
+    function renderBoard(winCombo = null) {
+      miniBoard.innerHTML = "";
+      board.forEach((val, i) => {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        if (val === "O") cell.classList.add("o");
+        if (val === "X") cell.classList.add("x");
+        if (winCombo && winCombo.includes(i)) cell.classList.add("win");
+        cell.textContent = val;
+        cell.onclick = () => handleTap(i);
+        miniBoard.appendChild(cell);
+      });
+    }
+
+    function endRound(winCombo) {
+      gameOver = true;
+      renderBoard(winCombo);
+      if (winCombo) {
+        const winner = board[winCombo[0]];
+        if (isTwoPlayer) {
+          turnInfo.textContent = `Player ${winner} wins`;
+        } else {
+          turnInfo.textContent = winner === "O" ? "You win" : "AI wins";
+        }
+      } else {
+        turnInfo.textContent = "Draw";
+      }
+    }
+
+    function randomAiMove() {
+      if (gameOver || isTwoPlayer) return;
+      const empty = [];
+      for (let i = 0; i < 9; i++) {
+        if (board[i] === "") empty.push(i);
+      }
+      if (empty.length === 0) return;
+
+      const pick = empty[Math.floor(Math.random() * empty.length)];
+      board[pick] = "X";
+      aiWaiting = false;
+
+      const win = getWinCombo();
+      if (win) { endRound(win); return; }
+      if (board.every(c => c !== "")) { endRound(null); return; }
+
+      current = "O";
+      renderBoard();
+      updateStatus();
+    }
+
+    function handleTap(i) {
+      if (gameOver || aiWaiting || board[i] !== "") return;
+      if (!isTwoPlayer && current === "X") return;
+
+      board[i] = current;
+      const win = getWinCombo();
+      if (win) { endRound(win); return; }
+      if (board.every(c => c !== "")) { endRound(null); return; }
+
+      current = current === "O" ? "X" : "O";
+      renderBoard();
+      updateStatus();
+
+      if (!isTwoPlayer && current === "X") {
+        aiWaiting = true;
+        aiTimer = setTimeout(randomAiMove, 280);
+      }
+    }
+
+    function resetRound() {
+      if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+      board = Array(9).fill("");
+      current = "O";
+      gameOver = false;
+      aiWaiting = false;
+      renderBoard();
+      updateStatus();
+    }
+
+    modeToggle.onchange = () => {
+      isTwoPlayer = modeToggle.checked;
+      lblAi.classList.toggle("active-mode", !isTwoPlayer);
+      lbl2p.classList.toggle("active-mode", isTwoPlayer);
+      resetRound();
+    };
+
+    resetBtn.onclick = resetRound;
+  </script>
 </body>
 </html>
