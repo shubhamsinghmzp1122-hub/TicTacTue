@@ -1,53 +1,109 @@
-// This is the service worker with the combined offline experience (Offline page + Offline copy of pages)
+const CACHE_NAME = "tictactue-cache-v5";
+const VIDEO_CACHE_NAME = "live-theme-videos-v1";
+const OFFLINE_PAGE = "./offline.html";
 
-const CACHE = "pwabuilder-offline-page";
+const CORE_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./style.css",
+  "./game.js",
+  "./trap.js",
+  "./offline.html",
+  "./js/firebase.js",
+  "./js/ai.js",
+  "./js/audio.js",
+  "./js/modes.js",
+  "./js/vfx.js",
+  "./js/themes.js",
+  "./js/social.js",
+  "./js/badges.js",
+  "./js/offline.js"
+];
 
-importScripts('https://storage.googleapis.com/workbox-cdn/releases/5.1.2/workbox-sw.js');
-
-// Maine yahan "ToDo-replace-this-name.html" ko hatakar "index.html" kar diya hai
-const offlineFallbackPage = "offline.html";
-
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
-});
-
-self.addEventListener('install', async (event) => {
+// 1. Install: Core files + offline.html safe cache karo (ek file fail ho toh bhi SW crash nahi hoga)
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => cache.add(offlineFallbackPage))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url)))
+    )
   );
+  self.skipWaiting();
 });
 
-if (workbox.navigationPreload.isSupported()) {
-  workbox.navigationPreload.enable();
-}
+// 2. Activate: Purana cache saaf karo, Live Weather videos safe rakho
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME && key !== VIDEO_CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
 
-workbox.routing.registerRoute(
-  new RegExp('/*'),
-  new workbox.strategies.StaleWhileRevalidate({
-    cacheName: CACHE
-  })
-);
+// 3. Fetch: 3-Layer Offline Engine
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const preloadResp = await event.preloadResponse;
+  const url = new URL(event.request.url);
+  const isSameOrigin = url.origin === self.location.origin;
+  const isFirebaseSdk =
+    url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/");
 
-        if (preloadResp) {
-          return preloadResp;
-        }
+  if (!isSameOrigin && !isFirebaseSdk) return;
 
-        const networkResp = await fetch(event.request);
-        return networkResp;
-      } catch (error) {
-        const cache = await caches.open(CACHE);
-        const cachedResp = await cache.match(offlineFallbackPage);
-        return cachedResp;
-      }
-    })());
+  // Page navigation: 1) Network -> 2) Cached Game (Play Offline) -> 3) Emergency offline.html
+  if (event.request.mode === "navigate") {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResp) => {
+          if (networkResp && networkResp.ok) {
+            const copy = networkResp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
+          return networkResp;
+        })
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          const cachedGame = (await cache.match(event.request)) || (await cache.match("./index.html"));
+          if (cachedGame) return cachedGame;
+          return cache.match(OFFLINE_PAGE);
+        })
+    );
+    return;
   }
+
+  // Firebase SDK: Cache-First (offline mein ES module import crash rokne ke liye)
+  if (isFirebaseSdk) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        });
+      })
+    );
+    return;
+  }
+
+  // Apni site ki JS/CSS/Assets: Network-First + Cache Fallback
+  event.respondWith(
+    fetch(event.request)
+      .then((networkResp) => {
+        if (networkResp && networkResp.ok) {
+          const copy = networkResp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkResp;
+      })
+      .catch(() => caches.match(event.request))
+  );
 });
