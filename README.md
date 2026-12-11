@@ -4,23 +4,44 @@
 
 **A high-performance, modular, real-time multiplayer Tic-Tac-Toe web game with WebRTC Voice/Video Chat, 44 custom Canvas VFX across 10 engines, Live Weather themes, Global Leaderboards, and 3-Layer Offline-First PWA support.**
 
+<br />
+
+<!-- BIG HERO PLAY & INSTALL BUTTONS -->
 <p>
   <a href="https://shubhamsinghmzp1122-hub.github.io/TicTacTue/">
-    <img src="https://img.shields.io/badge/🎮_PLAY_LIVE_NOW-00ffff?style=for-the-badge&logoColor=000" alt="Play Live" />
+    <img src="https://img.shields.io/badge/%E2%96%B6%20%20PLAY%20TIC%20TAC%20TUE%20LIVE%20%20%E2%9A%A1-00E5FF?style=for-the-badge" height="54" alt="Play Tic Tac Tue Live" />
   </a>
-  <img src="https://img.shields.io/badge/PWA-Offline_Ready-ff00ff?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA Ready" />
-  <img src="https://img.shields.io/badge/Firebase-Firestore_%26_RTDB-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firebase" />
-  <img src="https://img.shields.io/badge/WebRTC-Voice_%26_Video-00ff4d?style=for-the-badge&logo=webrtc&logoColor=black" alt="WebRTC" />
 </p>
 
+<p>
+  <a href="https://shubhamsinghmzp1122-hub.github.io/TicTacTue/">
+    <img src="https://img.shields.io/badge/INSTALL_AS_APP_(PWA)-FF00CC?style=for-the-badge&logo=pwa&logoColor=white" height="36" alt="Install PWA App" />
+  </a>
+</p>
+
+<br />
+
+<!-- TECH BADGES -->
 <p>
   <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white" />
   <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white" />
   <img src="https://img.shields.io/badge/JavaScript-ES6_Modules-F7DF1E?style=flat-square&logo=javascript&logoColor=black" />
-  <img src="https://img.shields.io/badge/Canvas_2D-44_VFX_Engine-7c3aed?style=flat-square" />
+  <img src="https://img.shields.io/badge/Firebase-Firestore_%26_RTDB-FFCA28?style=flat-square&logo=firebase&logoColor=black" />
+  <img src="https://img.shields.io/badge/WebRTC-Voice_%26_Video-00C853?style=flat-square&logo=webrtc&logoColor=white" />
+  <img src="https://img.shields.io/badge/Canvas_2D-44_VFX_Engine-7C3AED?style=flat-square" />
 </p>
 
 </div>
+
+---
+
+## 📲 How to Install (PWA App)
+
+Tic Tac Tue works like a native mobile & desktop app with full offline support—no app store needed:
+
+1. Open the live game: [**Play Tic Tac Tue**](https://shubhamsinghmzp1122-hub.github.io/TicTacTue/)
+2. Tap the in-game **Download App** button (or open browser menu **⋮ → Install app / Add to Home screen**).
+3. Launch directly from your Home Screen—even without internet!
 
 ---
 
