@@ -1,4 +1,5 @@
 import { menuClickSound } from "./audio.js";
+import { handleOfflineThemes } from "./themes.js";
 
 let offlineModeActive = false;
 let offlineHooks = {};
@@ -10,6 +11,7 @@ export function isOfflineActive() {
 
 function getFriendsButton() {
     return (
+        document.getElementById('friendsListBtn') ||
         document.getElementById('friendsBtn') ||
         document.getElementById('openFriendsBtn') ||
         Array.from(document.querySelectorAll('#lobby button, #lobby .btn')).find(
@@ -52,12 +54,52 @@ function updateOnlineButtonsVisual(isOff) {
     });
 }
 
+function closeOnlineModalsOnOffline() {
+    // Leaderboard, Friends, Requests, Invites, Rooms aur Matchmaking band karo
+    const modalIds = [
+        'leaderboardModal',
+        'friendsModal',
+        'searchedProfileModal',
+        'customConfirmModal',
+        'waitingInviteModal',
+        'incomingInviteModal',
+        'roomModal',
+        'matchmakingModal'
+    ];
+    modalIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
+
+    if (window.matchmakingInterval) {
+        clearInterval(window.matchmakingInterval);
+        window.matchmakingInterval = null;
+    }
+
+    // Online dropdown band karo
+    const onMenu = document.getElementById('onlineMenu');
+    if (onMenu) onMenu.style.display = 'none';
+
+    // Profile open hi rahega, sirf name edit cancel hoke purana saved name wapas aayega
+    const nameEdit = document.getElementById('nameEditContainer');
+    const nameDisp = document.getElementById('nameDisplayContainer');
+    const nameInput = document.getElementById('playerNameInput');
+    const nameText = document.getElementById('profileNameDisplay');
+    if (nameEdit && nameEdit.style.display !== 'none') {
+        if (nameInput && nameText) {
+            const savedName = nameText.innerText.trim();
+            nameInput.value = savedName === "GUEST" ? "" : savedName;
+            nameInput.blur();
+        }
+        nameEdit.style.display = 'none';
+        if (nameDisp) nameDisp.style.display = 'flex';
+    }
+}
+
 export function setOfflineMode(state, silent = false) {
     const changed = offlineModeActive !== state;
     offlineModeActive = state;
     window.isOfflineMode = state;
-
-    updateOnlineButtonsVisual(state);
 
     if (state) {
         window.cachedMyRank = "OFFLINE";
@@ -65,20 +107,14 @@ export function setOfflineMode(state, silent = false) {
         const pingBox = document.getElementById('pingDisplay');
         if (pingBox) pingBox.style.display = 'none';
 
-        // Agar Online menu ya Name Edit khula tha toh cleanly band kar do
-        const onMenu = document.getElementById('onlineMenu');
-        if (onMenu) onMenu.style.display = 'none';
+        closeOnlineModalsOnOffline();
+        handleOfflineThemes();
+    }
 
-        const nameEdit = document.getElementById('nameEditContainer');
-        const nameDisp = document.getElementById('nameDisplayContainer');
-        if (nameEdit && nameEdit.style.display !== 'none') {
-            nameEdit.style.display = 'none';
-            if (nameDisp) nameDisp.style.display = 'flex';
-        }
+    updateOnlineButtonsVisual(state);
 
-        if (changed && !silent && window.showToast) {
-            window.showToast("📡 Internet band! Offline Mode active.");
-        }
+    if (state && changed && !silent && window.showToast) {
+        window.showToast("📡 Internet band! Offline Mode active.");
     }
 }
 
@@ -111,10 +147,14 @@ export function setupOfflineController(hooks = {}) {
             toastMsg = "📡 Live Weather ke liye Internet chalu karo!";
             const themeOpts = document.getElementById('themeOptions');
             if (themeOpts) themeOpts.style.display = 'none';
+            const gearBtn = document.getElementById('gearBtn');
+            if (gearBtn) gearBtn.style.transform = 'rotate(0deg)';
         } else if (target.closest('#personalThemeBtn')) {
             toastMsg = "📡 Personal Theme ke liye Internet chalu karo!";
             const themeOpts = document.getElementById('themeOptions');
             if (themeOpts) themeOpts.style.display = 'none';
+            const gearBtn = document.getElementById('gearBtn');
+            if (gearBtn) gearBtn.style.transform = 'rotate(0deg)';
         } else if (target.closest('#editNameBtn, #saveNameBtn')) {
             toastMsg = "📡 Name change karne ke liye Internet chalu karo!";
         } else {
