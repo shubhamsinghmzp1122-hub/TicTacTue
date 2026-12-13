@@ -590,6 +590,12 @@ document.getElementById('personalThemeBtn').onclick = () => {
 };
 
 document.getElementById('personalThemeInput').onchange = (e) => {
+    if (!navigator.onLine || window.isOfflineMode) {
+        if (window.showToast) window.showToast("📡 Personal Theme ke liye Internet chalu karo!");
+        document.getElementById('personalThemeInput').value = '';
+        return;
+    }
+
     const files = e.target.files;
     if (files.length === 0) return;
     const file = files[0];
@@ -903,6 +909,51 @@ export function resumeDownloadInLobby() {
 export function refreshLiveThemeInLobby() {
   if (isLiveThemeActive) {
     window.activateLiveTheme();
+  }
+}
+
+export function handleOfflineThemes() {
+  const isPackFinished = localStorage.getItem('liveTheme_downloadComplete') === 'true';
+  const pauseBtn = document.getElementById('pauseDownloadPackBtn');
+  const startBtn = document.getElementById('startDownloadPackBtn');
+  const statusText = document.getElementById('packStatusText');
+
+  // 1. Live Weather download chal raha ho toh turant pause + UI update
+  if (!isDownloadPaused && !isPackFinished && pauseBtn && pauseBtn.style.display !== 'none') {
+    isDownloadPaused = true;
+    pauseBtn.style.display = 'none';
+    if (startBtn) {
+      startBtn.style.display = 'block';
+      startBtn.innerText = "▶️ RESUME";
+    }
+    if (statusText) statusText.innerText = "Connection Lost! Paused.";
+  }
+
+  // 2. Live Weather aur Theme selector menus band karo
+  const liveModal = document.getElementById('liveThemeModal');
+  if (liveModal) liveModal.style.display = 'none';
+
+  const resetModal = document.getElementById('resetDownloadConfirmModal');
+  if (resetModal) resetModal.style.display = 'none';
+
+  const themeOpts = document.getElementById('themeOptions');
+  if (themeOpts) themeOpts.style.display = 'none';
+
+  const customPicker = document.getElementById('customPickerContainer');
+  if (customPicker) customPicker.style.display = 'none';
+
+  const gearBtn = document.getElementById('gearBtn');
+  if (gearBtn) {
+    gearBtn.style.display = 'flex';
+    gearBtn.style.transform = 'rotate(0deg)';
+  }
+
+  // 3. Agar Live Weather theme apply hai toh hata kar default karo (Personal Theme intact rahega)
+  if (isLiveThemeActive) {
+    setTheme('default');
+    if (startBtn && isPackFinished) {
+      startBtn.innerText = "✅ APPLY LIVE THEME";
+    }
   }
 }
 
