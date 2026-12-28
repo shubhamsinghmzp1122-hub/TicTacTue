@@ -12,6 +12,21 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="skins.css">
 
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    if (!navigator.onLine) return;
+    try {
+      await OneSignal.init({
+        appId: "e9ce96b6-cb18-4035-91f5-5df0c0c95e11"
+      });
+    } catch (e) {
+      console.log("Push skipped offline");
+    }
+  });
+</script>
+
 </head>
 <body class="default">
 
