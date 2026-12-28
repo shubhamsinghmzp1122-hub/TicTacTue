@@ -13,30 +13,40 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Send OneSignal Push to All Players
+      - name: Build OneSignal Payload
+        shell: python
         env:
           ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+        run: |
+          import json, os
+
+          with open("update.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+
+          payload = {
+              "app_id": os.environ["ONESIGNAL_APP_ID"].strip(),
+              "target_channel": "push",
+              "included_segments": ["Total Subscriptions"],
+              "headings": {"en": data["title"]},
+              "contents": {"en": data["message"]},
+              "url": data["url"]
+          }
+
+          with open("payload.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+
+          print("Payload ready:", json.dumps(payload))
+
+      - name: Send OneSignal Push to All Players
+        env:
           ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
         run: |
-          TITLE=$(jq -r '.title' update.json)
-          MESSAGE=$(jq -r '.message' update.json)
-          URL=$(jq -r '.url' update.json)
-
-          PAYLOAD=$(jq -n \
-            --arg app_id "$ONESIGNAL_APP_ID" \
-            --arg title "$TITLE" \
-            --arg message "$MESSAGE" \
-            --arg url "$URL" \
-            '{
-              app_id: $app_id,
-              target_channel: "push",
-              included_segments: ["Total Subscriptions"],
-              headings: { en: $title },
-              contents: { en: $message },
-              url: $url
-            }')
-
-          curl -sS -X POST "https://api.onesignal.com/notifications" \
-            -H "Authorization: Key $ONESIGNAL_API_KEY" \
+          API_KEY=$(printf '%s' "$ONESIGNAL_API_KEY" | tr -d '[:space:]')
+          RESPONSE=$(curl -sS -X POST "https://api.onesignal.com/notifications" \
+            -H "Authorization: Key $API_KEY" \
             -H "Content-Type: application/json; charset=utf-8" \
-            -d "$PAYLOAD"
+            --data-binary @payload.json)
+          echo "OneSignal Response: $RESPONSE"
+          if echo "$RESPONSE" | grep -q '"errors"'; then
+            exit 1
+          fi
