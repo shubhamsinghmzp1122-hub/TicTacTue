@@ -701,6 +701,10 @@ function applyPersonalVideoTheme(file) {
 }
 
 export function setTheme(t, bgColor = '', textColor = '', customEmoji = '', isRainEnabled = false, isNeonEnabled = false){
+  if (!window._keepingUiSkin && window.clearUiSkin) {
+      window.clearUiSkin(true);
+  }
+
   // 🛑 FIX: Jab naya theme select ho, toh Live Theme Video hide kar do!
   document.getElementById('liveThemeVideoContainer').style.display = 'none';
   isLiveThemeActive = false;
@@ -730,10 +734,12 @@ export function setTheme(t, bgColor = '', textColor = '', customEmoji = '', isRa
   }
 
   currentTheme = t; document.body.className = t; lobby.className = 'lobby ' + t; gameDiv.className = 'game-board ' + t; 
+  
   if (t === 'custom') {
       let customShadow = isNeonEnabled ? `2px 2px 5px rgba(0,0,0,0.9), 0 0 15px ${textColor}` : `2px 2px 5px rgba(0,0,0,0.9)`; let neonBox = isNeonEnabled ? `0 0 10px ${textColor}` : `none`; let hoverGlow = isNeonEnabled ? `0 0 20px ${textColor}` : `none`; let heavyGlow = isNeonEnabled ? `0 0 15px ${textColor}` : `none`;
-      customStyleTag.innerHTML = `body.custom { background: ${bgColor} !important; color: ${textColor} !important; } .lobby.custom { background: ${bgColor} !important; color: ${textColor} !important; } .lobby.custom h1, .game-board.custom h1, .lobby.custom #liveOnlineText { color: ${textColor} !important; text-shadow: ${customShadow} !important; animation: none !important; } .lobby.custom .btn { border-color: ${textColor} !important; color: ${textColor} !important; background: rgba(0,0,0,0.7) !important; box-shadow: ${neonBox} !important;} .lobby.custom .btn:hover { background: ${textColor} !important; color: #000 !important; box-shadow: ${hoverGlow} !important; } .lobby.custom #settingBtn { background: ${textColor} !important; color: #000 !important; border: 2px solid #fff !important; box-shadow: ${neonBox} !important; text-shadow: none !important; } .lobby.custom #settingBtn:hover { background: #fff !important; color: #000 !important; box-shadow: ${hoverGlow} !important; } .game-board.custom #backLobbyBtn { border: 2px solid ${textColor} !important; color: ${textColor} !important; background: rgba(0,0,0,0.8) !important; text-shadow: none !important; box-shadow: ${neonBox} !important; } .game-board.custom #backLobbyBtn:hover { background: ${textColor} !important; color: #000 !important; box-shadow: ${heavyGlow} !important; } .game-board.custom #scoreboard, .game-board.custom #modeTitle, #level-info-text { color: ${textColor} !important; text-shadow: ${customShadow} !important; } .game-board.custom .cell { border-color: ${textColor} !important; background: rgba(0,0,0,0.6) !important; color: ${textColor} !important; text-shadow: ${customShadow} !important; box-shadow: ${isNeonEnabled ? `inset 0 0 10px ${textColor}` : 'none'} !important; animation: none !important; } .game-board.custom .board { border-color: ${textColor} !important; background: rgba(10,10,10,0.8) !important; box-shadow: ${heavyGlow} !important; } .custom .drop { color: ${textColor} !important; text-shadow: ${isNeonEnabled ? `0 0 5px ${textColor}` : 'none'} !important; } .custom .drop::before { content: '${customEmoji}' !important; }`;
+      customStyleTag.innerHTML = `body.custom { background: ${bgColor} !important; color: ${textColor} !important; } .lobby.custom { background: ${bgColor} !important; color: ${textColor} !important; } .lobby.custom h1, .game-board.custom h1, .lobby.custom #liveOnlineText { color: ${textColor} !important; text-shadow: ${customShadow} !important; animation: none !important; } .lobby.custom .btn { border-color: ${textColor} !important; color: ${textColor} !important; background: rgba(0,0,0,0.7) !important; box-shadow: ${neonBox} !important;} .lobby.custom .btn:hover { background: ${textColor} !important; color: #000 !important; box-shadow: ${hoverGlow} !important; } .lobby.custom #settingBtn { background: ${textColor} !important; color: #000 !important; border: 2px solid #fff !important; box-shadow: ${neonBox} !important; text-shadow: none !important; } .lobby.custom #settingBtn:hover { background: #fff !important; color: #000 !important; box-shadow: ${hoverGlow} !important; } .game-board.custom #backLobbyBtn { border: 2px solid ${textColor} !important; color: ${textColor} !important; background: rgba(0,0,0,0.8) !important; text-shadow: none !important; box-shadow: ${neonBox} !important; } .game-board.custom #backLobbyBtn:hover { background: ${textColor} !important; color: #000 !important; box-shadow: ${heavyGlow} !important; } .game-board.custom #scoreboard, .game-board.custom #modeTitle, #level-info-text { color: ${textColor} !important; text-shadow: ${customShadow} !important; } .game-board.custom .cell { border-color: ${textColor} !important; background: rgba(0,0,0,0.6) !important; box-shadow: ${isNeonEnabled ? `inset 0 0 10px ${textColor}` : 'none'} !important; } .game-board.custom .board { border-color: ${textColor} !important; background: rgba(10,10,10,0.8) !important; box-shadow: ${heavyGlow} !important; } .game-board.custom .ultimate-board { border-color: ${textColor} !important; background: rgba(10,10,10,0.82) !important; box-shadow: ${heavyGlow} !important; } .game-board.custom .large-cell { background: rgba(0,0,0,0.6) !important; border-color: rgba(255,255,255,0.2) !important; } .game-board.custom .large-cell:not(.active-target):not(.won-o):not(.won-x):not(.won-draw) { opacity: 0.45; } .game-board.custom .large-cell.active-target { background: rgba(0,0,0,0.85) !important; border-color: ${textColor} !important; box-shadow: 0 0 0 1.5px ${textColor}, ${isNeonEnabled ? `0 0 18px ${textColor}, inset 0 0 10px ${textColor}` : `0 0 8px ${textColor}`} !important; opacity: 1 !important; } .game-board.custom .small-cell { border-color: ${textColor} !important; background: rgba(0,0,0,0.6) !important; box-shadow: ${isNeonEnabled ? `inset 0 0 5px ${textColor}` : 'none'} !important; } .game-board.custom .large-cell.won-draw::after { background: rgba(0,0,0,0.85) !important; color: ${textColor} !important; border-color: ${textColor} !important; opacity: 0.75; } .custom .drop { color: ${textColor} !important; text-shadow: ${isNeonEnabled ? `0 0 5px ${textColor}` : 'none'} !important; } .custom .drop::before { content: '${customEmoji}' !important; }`;
   } else { customStyleTag.innerHTML = ''; }
+
   document.querySelectorAll('.btn').forEach(b=>{ b.style.color="";b.style.textShadow="";b.style.borderColor="";b.style.boxShadow=""; b.style.background=""; });
   
 // REPLACE WITH THIS:
@@ -785,18 +791,18 @@ setInterval(() => {
     }
 }, 15 * 60 * 1000); // 15 Minute (900,000 milliseconds)
 
-// ⭐ PRO SLIDER COLOR PICKER LOGIC (WITH STATE MEMORY) ⭐
-let activeColorTarget = null; 
+// ⭐ PRO SLIDER + TYPEABLE HEX COLOR PICKER LOGIC (WITH STATE MEMORY) ⭐
+let activeColorTarget = null;
 const hueSlider = document.getElementById('hueSlider');
 const lightSlider = document.getElementById('lightSlider');
 const previewBox = document.getElementById('colorPreviewBox');
+const hexInput = document.getElementById('tunerHexCode');
 
-// 🧠 YAHAN HUM STATE SAVE KARENGE (Memory)
-// By default BG thoda Dark Blue (Hue 240, Light 14) aur Text Cyan (Hue 168, Light 50) rakha hai
-let savedBgHue = 240, savedBgLight = 14; 
-let savedTextHue = 168, savedTextLight = 50;
+// 🧠 BG aur Text dono ki exact memory (Hue, Light + Exact HEX)
+let savedBgHue = 240, savedBgLight = 14, savedBgHex = '#1A1A2E';
+let savedTextHue = 168, savedTextLight = 50, savedTextHex = '#00FFCC';
+let currentHexColor = '#00FFCC';
 
-// HSL to HEX Converter
 function hslToHex(h, s, l) {
   l /= 100;
   const a = s * Math.min(l, 1 - l) / 100;
@@ -805,84 +811,167 @@ function hslToHex(h, s, l) {
     const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
     return Math.round(255 * color).toString(16).padStart(2, '0');
   };
-  return `#${f(0)}${f(8)}${f(4)}`;
+  return `#${f(0)}${f(8)}${f(4)}`.toUpperCase();
+}
+
+function hexToHsl(hex) {
+  let clean = hex.replace('#', '');
+  if (clean.length === 3) clean = clean.split('').map(c => c + c).join('');
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, l = (max + min) / 2;
+  const d = max - min;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+  }
+  return { h: Math.round(h) % 360, l: Math.round(l * 100) };
+}
+
+function normalizeHex(raw) {
+  const clean = (raw || '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
+  if (clean.length === 3) return '#' + clean.split('').map(c => c + c).join('');
+  if (clean.length === 6) return '#' + clean;
+  return null;
+}
+
+function applyVisualPreview(hexColor, h, l, syncInput = true) {
+  currentHexColor = hexColor.toUpperCase();
+  previewBox.style.background = currentHexColor;
+  previewBox.style.boxShadow = `0 0 22px ${currentHexColor}, inset 0 0 12px rgba(255,255,255,0.28)`;
+  lightSlider.style.background = `linear-gradient(to right, #000000, hsl(${h}, 100%, 50%), #ffffff)`;
+
+  if (syncInput && hexInput) hexInput.value = currentHexColor;
+
+  const hueEl = document.getElementById('hueValText');
+  const lightEl = document.getElementById('lightValText');
+  if (hueEl) hueEl.textContent = `${h}°`;
+  if (lightEl) lightEl.textContent = `${l}%`;
+
+  const tunerBox = document.querySelector('#customColorPickerModal .cyber-tuner-box');
+  if (tunerBox) {
+    const glowColor = `hsl(${h}, 100%, ${Math.max(l, 45)}%)`;
+    tunerBox.style.borderColor = glowColor;
+    tunerBox.style.boxShadow = `0 0 28px hsla(${h}, 100%, 50%, 0.35), inset 0 0 20px rgba(0,0,0,0.65)`;
+  }
 }
 
 // Slider hilane par color live update karega
 function updatePreview() {
-    let h = hueSlider.value;
-    let l = lightSlider.value;
-    let hexColor = hslToHex(h, 100, l); 
-    
-    // Preview Box update
-    previewBox.style.background = hexColor;
-    previewBox.style.boxShadow = `0 0 15px ${hexColor}`;
-    
-    // Brightness Slider ka background dynamic
-    lightSlider.style.background = `linear-gradient(to right, #000000, hsl(${h}, 100%, 50%), #ffffff)`;
+  const h = Number(hueSlider.value);
+  const l = Number(lightSlider.value);
+  const hexColor = hslToHex(h, 100, l);
+  applyVisualPreview(hexColor, h, l, true);
 }
 
-// Dono sliders par event listener
-if(hueSlider && lightSlider) {
-    hueSlider.addEventListener('input', updatePreview);
-    lightSlider.addEventListener('input', updatePreview);
+if (hueSlider && lightSlider) {
+  hueSlider.addEventListener('input', updatePreview);
+  lightSlider.addEventListener('input', updatePreview);
 }
+
+// ⌨️ Direct HEX Typing / Paste Support (BG & Text dono ke liye)
+if (hexInput) {
+  hexInput.addEventListener('input', () => {
+    const clean = hexInput.value.replace(/[^0-9A-Fa-f]/g, '').toUpperCase().slice(0, 6);
+    hexInput.value = '#' + clean;
+
+    if (clean.length === 6) {
+      const validHex = '#' + clean;
+      const { h, l } = hexToHsl(validHex);
+      hueSlider.value = h;
+      lightSlider.value = Math.min(95, Math.max(5, l));
+      applyVisualPreview(validHex, h, l, false);
+    }
+  });
+
+  const commitTypedHex = () => {
+    const validHex = normalizeHex(hexInput.value);
+    if (validHex) {
+      const { h, l } = hexToHsl(validHex);
+      hueSlider.value = h;
+      lightSlider.value = Math.min(95, Math.max(5, l));
+      applyVisualPreview(validHex, h, l, true);
+    } else {
+      hexInput.value = currentHexColor;
+    }
+  };
+
+  hexInput.addEventListener('blur', commitTypedHex);
+  hexInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitTypedHex();
+      hexInput.blur();
+    }
+  });
+}
+
+document.querySelectorAll('.cyber-preset-dot').forEach(dot => {
+  dot.onclick = () => {
+    settingClickSound();
+    hueSlider.value = dot.dataset.h;
+    lightSlider.value = dot.dataset.l;
+    updatePreview();
+  };
+});
 
 // "SET COLOR" Button dabaane par
 document.getElementById('applyTunerColorBtn').onclick = () => {
-    menuClickSound();
-    let finalHex = hslToHex(hueSlider.value, 100, lightSlider.value);
-    
-    if(activeColorTarget === 'bg') {
-        // 💾 BG ke naye sliders ki memory save karo
-        savedBgHue = hueSlider.value;
-        savedBgLight = lightSlider.value;
-        
-        document.getElementById('customBgColor').value = finalHex;
-        document.getElementById('btnBgColor').style.backgroundColor = finalHex;
-        document.getElementById('btnBgColor').style.boxShadow = `0 0 10px ${finalHex}`;
-    } else if(activeColorTarget === 'text') {
-        // 💾 Text ke naye sliders ki memory save karo
-        savedTextHue = hueSlider.value;
-        savedTextLight = lightSlider.value;
-        
-        document.getElementById('customTextColor').value = finalHex;
-        document.getElementById('btnTextColor').style.backgroundColor = finalHex;
-        document.getElementById('btnTextColor').style.boxShadow = `0 0 10px ${finalHex}`;
-    }
-    document.getElementById('customColorPickerModal').style.display = 'none';
+  menuClickSound();
+  const typedValid = hexInput ? normalizeHex(hexInput.value) : null;
+  const finalHex = typedValid || currentHexColor;
+  const { h, l } = hexToHsl(finalHex);
+
+  if (activeColorTarget === 'bg') {
+    savedBgHue = h;
+    savedBgLight = Math.min(95, Math.max(5, l));
+    savedBgHex = finalHex;
+
+    document.getElementById('customBgColor').value = finalHex;
+    document.getElementById('btnBgColor').style.backgroundColor = finalHex;
+    document.getElementById('btnBgColor').style.boxShadow = `0 0 10px ${finalHex}`;
+  } else if (activeColorTarget === 'text') {
+    savedTextHue = h;
+    savedTextLight = Math.min(95, Math.max(5, l));
+    savedTextHex = finalHex;
+
+    document.getElementById('customTextColor').value = finalHex;
+    document.getElementById('btnTextColor').style.backgroundColor = finalHex;
+    document.getElementById('btnTextColor').style.boxShadow = `0 0 10px ${finalHex}`;
+  }
+  document.getElementById('customColorPickerModal').style.display = 'none';
 };
 
-// BG Color Box pe click karne par modal open (Memory Restore ke saath)
+// BG Color Box pe click karne par modal open (Exact HEX Memory Restore)
 document.getElementById('btnBgColor').onclick = () => {
-    settingClickSound(); 
-    activeColorTarget = 'bg';
-    
-    // ✨ NAYA FIX: Modal ka title change karo
-    document.getElementById('neonTunerTitle').innerText = "BG COLOR";
-    
-    // 🔄 BG wali memory sliders mein wapas daalo
-    hueSlider.value = savedBgHue;
-    lightSlider.value = savedBgLight;
-    
-    document.getElementById('customColorPickerModal').style.display = 'flex';
-    updatePreview(); // Preview update karo
+  settingClickSound();
+  activeColorTarget = 'bg';
+  document.getElementById('neonTunerTitle').innerText = "BG COLOR";
+
+  const { h, l } = hexToHsl(savedBgHex);
+  hueSlider.value = savedBgHue;
+  lightSlider.value = savedBgLight;
+
+  document.getElementById('customColorPickerModal').style.display = 'flex';
+  applyVisualPreview(savedBgHex, h, l, true);
 };
 
-// Text Color Box pe click karne par modal open (Memory Restore ke saath)
+// Text Color Box pe click karne par modal open (Exact HEX Memory Restore)
 document.getElementById('btnTextColor').onclick = () => {
-    settingClickSound(); 
-    activeColorTarget = 'text';
-    
-    // ✨ NAYA FIX: Modal ka title change karo
-    document.getElementById('neonTunerTitle').innerText = "TEXT COLOR";
-    
-    // 🔄 Text wali memory sliders mein wapas daalo
-    hueSlider.value = savedTextHue;
-    lightSlider.value = savedTextLight;
-    
-    document.getElementById('customColorPickerModal').style.display = 'flex';
-    updatePreview(); // Preview update karo
+  settingClickSound();
+  activeColorTarget = 'text';
+  document.getElementById('neonTunerTitle').innerText = "TEXT COLOR";
+
+  const { h, l } = hexToHsl(savedTextHex);
+  hueSlider.value = savedTextHue;
+  lightSlider.value = savedTextLight;
+
+  document.getElementById('customColorPickerModal').style.display = 'flex';
+  applyVisualPreview(savedTextHex, h, l, true);
 };
 
 export function pauseDownloadForMatch() {
