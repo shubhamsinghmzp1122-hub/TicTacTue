@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="skins.css">
 
 </head>
 <body class="default">
@@ -76,25 +77,46 @@
           <button id="personalThemeBtn" class="theme-btn dial-node vip-node orb-per">📸PERSONAL THEME</button>
           <input type="file" id="personalThemeInput" accept="image/*, video/mp4, video/webm" style="display:none;">
           <button id="clickEffectBtn" class="theme-btn dial-node vip-node orb-fx">🎇CLICK EFFECTS</button>
+          <button id="uiSkinsBtn" class="theme-btn dial-node vip-node orb-skin">🎭UI SKINS</button>
       </div>
 
-      <div id="customPickerContainer" style="display:none; position:absolute; bottom:30px; left:50%; transform:translateX(-50%); background:#111; border:2px solid #00ffff; border-radius:15px; padding:15px; width:90%; max-width:300px; box-shadow:0 0 20px rgba(0,255,255,0.4); flex-direction:column; gap:8px;">
-          
-          <div class="custom-label" style="color:#fff;font-weight:bold;display:flex;justify-content:space-between;align-items:center; margin-bottom: 10px;">BG Color: 
-    <div id="btnBgColor" style="background-color: #1a1a2e; width:30px; height:30px; border:2px solid #fff; border-radius:8px; cursor:pointer; box-shadow:0 0 10px #1a1a2e; transition:0.2s;"></div>
-    <input type="color" id="customBgColor" value="#1a1a2e" style="display:none;">
-</div>
+      <div id="customPickerContainer" class="cyber-studio-panel" style="display:none;">
+          <div class="cyber-studio-header">
+              <span class="cyber-studio-title">⚡ THEME STUDIO</span>
+              <button type="button" class="cyber-mini-close" onclick="document.getElementById('customPickerContainer').style.display='none'; settingClickSound();">✕</button>
+          </div>
 
-<div class="custom-label" style="color:#fff;font-weight:bold;display:flex;justify-content:space-between;align-items:center; margin-bottom: 10px;">Text Color: 
-    <div id="btnTextColor" style="background-color: #00ffcc; width:30px; height:30px; border:2px solid #fff; border-radius:8px; cursor:pointer; box-shadow:0 0 10px #00ffcc; transition:0.2s;"></div>
-    <input type="color" id="customTextColor" value="#00ffcc" style="display:none;">
-</div>
+          <div class="cyber-color-grid">
+              <div class="cyber-color-tile">
+                  <span class="cyber-tile-label">BG COLOR</span>
+                  <div id="btnBgColor" class="cyber-color-bar" style="background-color: #1a1a2e; box-shadow: 0 0 12px #1a1a2e;"></div>
+                  <input type="color" id="customBgColor" value="#1a1a2e" style="display:none;">
+              </div>
+              <div class="cyber-color-tile">
+                  <span class="cyber-tile-label">TEXT COLOR</span>
+                  <div id="btnTextColor" class="cyber-color-bar" style="background-color: #00ffcc; box-shadow: 0 0 12px #00ffcc;"></div>
+                  <input type="color" id="customTextColor" value="#00ffcc" style="display:none;">
+              </div>
+          </div>
 
-          <label class="custom-label" style="color:#fff;font-weight:bold;display:flex;justify-content:space-between;">Neon Glow: <input type="checkbox" id="enableCustomNeon" checked style="width:18px;height:18px;"></label>
-          <label class="custom-label" style="color:#fff;font-weight:bold;display:flex;justify-content:space-between;">Enable Rain: <input type="checkbox" id="enableCustomRain" style="width:18px;height:18px;"></label>
-          <label class="custom-label" style="color:#fff;font-weight:bold;display:flex;justify-content:space-between;">Rain Emoji: <input type="text" id="customRainEmoji" value="😜" maxlength="2" style="width:40px;text-align:center;"></label>
-          <button id="applyCustomBtn" style="background:#00ffff; color:#000; font-weight:bold; padding:8px; border-radius:8px; border:none; margin-top:5px;">Apply Colors</button>
+          <div class="cyber-controls-box">
+              <label class="cyber-row">
+                  <span>NEON GLOW</span>
+                  <input type="checkbox" id="enableCustomNeon" class="cyber-switch" checked>
+              </label>
+              <label class="cyber-row">
+                  <span>EMOJI RAIN</span>
+                  <input type="checkbox" id="enableCustomRain" class="cyber-switch">
+              </label>
+              <div class="cyber-row">
+                  <span>RAIN EMOJI</span>
+                  <input type="text" id="customRainEmoji" class="cyber-emoji-input" value="😜" maxlength="2">
+              </div>
+          </div>
+
+          <button id="applyCustomBtn" class="cyber-apply-btn">⚡ APPLY THEME</button>
       </div>
+
   </div>
 
   <script>
@@ -112,7 +134,7 @@
         const total = nodes.length;
         const angleStep = 360 / total;
 
-        const nodeNames = ["Default Space", "Dark Hacker", "Light Clean", "Red Alert", "Yellow Volt", "Green Matrix", "Love Mode", "Custom Palette", "Live Weather", "Personal Themes", "Click Effects"];
+        const nodeNames = ["Default Space", "Dark Hacker", "Light Clean", "Red Alert", "Yellow Volt", "Green Matrix", "Love Mode", "Custom Palette", "Live Weather", "Personal Themes", "Click Effects", "UI Skins"];
 
         let currentRot = 0; let isDragging = false; let startY = 0; let lastRot = 0; let activeIndex = 0;
 
@@ -192,19 +214,42 @@
   </script>
 
     <div id="level-system-container" style="display:none; position: relative;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px;">
             <div id="level-info-text" style="margin-bottom: 0;">Level: 1</div>
-            
-            <button id="leaderboardBtn" title="Global Leaderboard" style="background: none; border: none; cursor: pointer; padding: 0; outline: none; filter: drop-shadow(0 0 10px #ffd700); transition: transform 0.2s; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.transform='scale(1.15) rotate(-5deg)'" onmouseout="this.style.transform='scale(1) rotate(0deg)'">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-                    <path d="M4 22h16"></path>
-                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
-                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
-                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
-                </svg>
-            </button>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div id="lobbyCoinDisplay" title="Total Coins">
+                    <svg class="gold-coin-svg" width="22" height="22" viewBox="0 0 32 32" fill="none">
+                        <defs>
+                            <linearGradient id="coinRimGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#fff6b7"/>
+                                <stop offset="50%" stop-color="#ffd700"/>
+                                <stop offset="100%" stop-color="#b87300"/>
+                            </linearGradient>
+                            <radialGradient id="coinFaceGrad" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#fff3a0"/>
+                                <stop offset="55%" stop-color="#ffb800"/>
+                                <stop offset="100%" stop-color="#c97a00"/>
+                            </radialGradient>
+                        </defs>
+                        <circle cx="16" cy="16" r="14.5" fill="url(#coinRimGrad)" stroke="#ffea75" stroke-width="1.2"/>
+                        <circle cx="16" cy="16" r="11.2" fill="url(#coinFaceGrad)" stroke="#9e5b00" stroke-width="1"/>
+                        <path d="M16 9.5L17.9 13.7L22.5 14.2L19 17.3L20 21.8L16 19.4L12 21.8L13 17.3L9.5 14.2L14.1 13.7L16 9.5Z" fill="#fff7c2" stroke="#b56a00" stroke-width="0.7" stroke-linejoin="round"/>
+                    </svg>
+                    <span id="lobbyCoinText">0</span>
+                </div>
+
+                <button id="leaderboardBtn" title="Global Leaderboard" style="background: none; border: none; cursor: pointer; padding: 0; outline: none; filter: drop-shadow(0 0 10px #ffd700); transition: transform 0.2s; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.transform='scale(1.15) rotate(-5deg)'" onmouseout="this.style.transform='scale(1) rotate(0deg)'">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                        <path d="M4 22h16"></path>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
         
         <div class="progress-bar-wrapper"><div id="level-progress-fill"></div></div>
@@ -325,8 +370,6 @@
         <div id="blitzTimerBar" style="height: 100%; width: 100%; background: #00ff4d; box-shadow: 0 0 10px #00ff4d; transition: width 0.05s linear, background 0.3s;"></div>
     </div>
 </div>
-
-  <button id="resetModeScoreBtn">RESET ALL PROGRESS</button>
   
   <div class="scoreboard" id="scoreboard"></div>
   <div class="board" id="board"><div class="winning-line" id="winning-line"></div></div>
@@ -659,28 +702,128 @@
         </div>
     </div>
 </div>
-    
-    <div id="customColorPickerModal" class="room-modal" style="z-index: 10005;">
-    <div class="room-box" style="border-color: #00ffff; box-shadow: 0 0 25px #00ffff; width: 320px; max-width: 90vw; padding: 25px; background: linear-gradient(145deg, #111, #1a1a2e);">
-        
-        <h2 id="neonTunerTitle" style="color: #00ffff; text-shadow: 0 0 15px #00ffff; font-size: 22px; margin-bottom: 15px; letter-spacing: 2px;">NEON TUNER</h2>
 
-        <div id="colorPreviewBox" style="width: 100%; height: 50px; border-radius: 10px; background: #00ffcc; box-shadow: 0 0 15px #00ffcc; margin-bottom: 20px; border: 2px solid #fff; transition: background 0.1s;"></div>
-        
-        <div style="text-align: left; color: #fff; font-size: 13px; font-weight: bold; margin-bottom: 5px; letter-spacing: 1px;">HUE (Color)</div>
-        <input type="range" id="hueSlider" class="neon-slider" min="0" max="360" value="180" style="width: 100%; height: 15px; border-radius: 8px; background: linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); margin-bottom: 15px;">
-        
-        <div style="text-align: left; color: #fff; font-size: 13px; font-weight: bold; margin-bottom: 5px; letter-spacing: 1px;">BRIGHTNESS</div>
-        <input type="range" id="lightSlider" class="neon-slider" min="5" max="95" value="50" style="width: 100%; height: 15px; border-radius: 8px; background: linear-gradient(to right, #000, #00ffcc, #fff); margin-bottom: 25px;">
-        
-        <div style="display: flex; gap: 10px;">
-            <button class="btn" id="applyTunerColorBtn" style="flex: 1; background: #00ffff !important; color: #000 !important; border-color: #00ffff; margin: 0; padding: 10px; font-weight: bold; box-shadow: 0 0 15px #00ffff;">SET COLOR</button>
-            <button class="btn" onclick="document.getElementById('customColorPickerModal').style.display='none'; menuClickSound();" style="flex: 1; background: transparent !important; color: #aaa !important; border-color: #555; margin: 0; padding: 10px;">CANCEL</button>
+<div id="customColorPickerModal" class="room-modal" style="z-index: 10005;">
+    <div class="cyber-tuner-box">
+        <div class="cyber-tuner-tag">SYSTEM // COLOR MATRIX</div>
+        <h2 id="neonTunerTitle" class="cyber-tuner-title">NEON TUNER</h2>
+
+        <div class="cyber-preview-wrap">
+            <div id="colorPreviewBox" class="cyber-preview-core"></div>
+            <input type="text" id="tunerHexCode" class="cyber-hex-badge" value="#00FFCC" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex Color Code">
+        </div>
+
+        <div class="cyber-presets-row">
+            <button type="button" class="cyber-preset-dot" data-h="175" data-l="50" style="background:#00ffea;" title="Cyber Cyan"></button>
+            <button type="button" class="cyber-preset-dot" data-h="310" data-l="55" style="background:#ff1ae6;" title="Neon Pink"></button>
+            <button type="button" class="cyber-preset-dot" data-h="140" data-l="50" style="background:#00ff55;" title="Matrix Green"></button>
+            <button type="button" class="cyber-preset-dot" data-h="45" data-l="52" style="background:#ffc400;" title="Solar Gold"></button>
+            <button type="button" class="cyber-preset-dot" data-h="350" data-l="52" style="background:#ff0a37;" title="Crimson Red"></button>
+            <button type="button" class="cyber-preset-dot" data-h="235" data-l="12" style="background:#0c1133;" title="Deep Space"></button>
+        </div>
+
+        <div class="cyber-slider-group">
+            <div class="cyber-slider-head">
+                <span>HUE SPECTRUM</span>
+                <span id="hueValText" class="cyber-val-chip">180°</span>
+            </div>
+            <input type="range" id="hueSlider" class="neon-slider cyber-slider" min="0" max="360" value="180">
+        </div>
+
+        <div class="cyber-slider-group">
+            <div class="cyber-slider-head">
+                <span>LUMINANCE</span>
+                <span id="lightValText" class="cyber-val-chip">50%</span>
+            </div>
+            <input type="range" id="lightSlider" class="neon-slider cyber-slider" min="5" max="95" value="50">
+        </div>
+
+        <div class="cyber-tuner-actions">
+            <button type="button" class="cyber-cancel-btn" onclick="document.getElementById('customColorPickerModal').style.display='none'; menuClickSound();">CANCEL</button>
+            <button type="button" id="applyTunerColorBtn" class="cyber-set-btn">SET COLOR</button>
         </div>
     </div>
 </div>
 
+<div id="uiSkinsModal" class="room-modal" style="display:none;">
+    <div class="skins-modal-box">
+        <div class="skins-modal-title">🎭 UI SKINS</div>
+        <div class="skins-modal-sub">Lobby + Board full makeover (100% Offline)</div>
+
+        <div class="skins-grid">
+            <button type="button" class="skin-card active-skin" data-skin="classic">
+                <div class="skin-swatch swatch-classic">NEON</div>
+                <div class="skin-card-name">Classic Neon</div>
+                <div class="skin-card-desc">Original Game UI</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="paper">
+                <div class="skin-swatch swatch-paper">✕ ◯</div>
+                <div class="skin-card-name">Paper Notebook</div>
+                <div class="skin-card-desc">Hand-Drawn Ink</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="wood">
+                <div class="skin-swatch swatch-wood">CLUB</div>
+                <div class="skin-card-name">Wood &amp; Brass</div>
+                <div class="skin-card-desc">Grandmaster Felt</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="clay">
+                <div class="skin-swatch swatch-clay">3D TOY</div>
+                <div class="skin-card-name">Clay 3D Toy</div>
+                <div class="skin-card-desc">Tactile Matte 3D</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="comic">
+                <div class="skin-swatch swatch-comic">POP!</div>
+                <div class="skin-card-name">Comic Pop</div>
+                <div class="skin-card-desc">Neo-Brutalist Zine</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="zen">
+                <div class="skin-swatch swatch-zen">設 ZEN</div>
+                <div class="skin-card-name">Zen Washi</div>
+                <div class="skin-card-desc">Wabi-Sabi Minimal</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="swiss">
+                <div class="skin-swatch swatch-swiss">TT-01</div>
+                <div class="skin-card-name">Swiss Studio</div>
+                <div class="skin-card-desc">Braun Hardware</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="retro">
+                <div class="skin-swatch swatch-retro">LCD</div>
+                <div class="skin-card-name">Pocket Retro</div>
+                <div class="skin-card-desc">Handheld Cartridge</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="marble">
+                <div class="skin-swatch swatch-marble">ROYAL</div>
+                <div class="skin-card-name">Royal Marble</div>
+                <div class="skin-card-desc">Ivory &amp; Gold Lounge</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="bento">
+                <div class="skin-swatch swatch-bento">BENTO</div>
+                <div class="skin-card-name">Bento Clean</div>
+                <div class="skin-card-desc">Modern Light Grid</div>
+            </button>
+
+            <button type="button" class="skin-card" data-skin="desert">
+                <div class="skin-swatch swatch-desert">CLAY</div>
+                <div class="skin-card-name">Desert Clay</div>
+                <div class="skin-card-desc">Terracotta Arch</div>
+            </button>
+        </div>
+
+        <button type="button" id="closeUiSkinsBtn" class="skins-close-btn">CLOSE</button>
+    </div>
+</div>
+
 <script type="module" src="game.js"></script>
+
 <script src="trap.js"></script>
 </body>
 </html>
