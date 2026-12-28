@@ -1,4 +1,5 @@
-const CACHE_NAME = "tictactue-cache-v6";
+const CACHE_NAME = "tictactue-cache-v11";
+
 const VIDEO_CACHE_NAME = "live-theme-videos-v1";
 const OFFLINE_PAGE = "./offline.html";
 
@@ -7,6 +8,7 @@ const CORE_ASSETS = [
   "./index.html",
   "./manifest.json",
   "./style.css",
+  "./skins.css",
   "./game.js",
   "./trap.js",
   "./offline.html",
@@ -18,7 +20,9 @@ const CORE_ASSETS = [
   "./js/themes.js",
   "./js/social.js",
   "./js/badges.js",
-  "./js/offline.js"
+  "./js/offline.js",
+  "./js/coins.js",
+  "./js/skins.js"
 ];
 
 // 1. Install: Core files + offline.html safe cache karo (ek file fail ho toh bhi SW crash nahi hoga)
