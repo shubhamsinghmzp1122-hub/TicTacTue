@@ -61,10 +61,9 @@ function renderUltimateBoard() {
         smallCell.textContent = smallBoardsState[l][s];
         smallCell.classList.add(smallBoardsState[l][s] === 'O' ? 'player-o' : 'player-x');
 
-        if (currentTheme !== 'custom') {
-          smallCell.style.color = smallBoardsState[l][s] === 'O' ? '#00ffff' : '#ff00ff';
-          smallCell.style.textShadow = smallBoardsState[l][s] === 'O' ? '0 0 5px #00ffff' : '0 0 5px #ff00ff';
-        }
+        smallCell.style.color = smallBoardsState[l][s] === 'O' ? '#00ffff' : '#ff00ff';
+        smallCell.style.textShadow = smallBoardsState[l][s] === 'O' ? '0 0 5px #00ffff' : '0 0 5px #ff00ff';
+
       }
       smallCell.onclick = () => handleUltimateMove(l, s);
       smallBoard.appendChild(smallCell);
