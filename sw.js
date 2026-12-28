@@ -1,4 +1,4 @@
-const CACHE_NAME = "tictactue-cache-v11";
+const CACHE_NAME = "tictactue-cache-v12";
 
 const VIDEO_CACHE_NAME = "live-theme-videos-v1";
 const OFFLINE_PAGE = "./offline.html";
