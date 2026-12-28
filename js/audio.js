@@ -34,6 +34,63 @@ export function drawSound() { beep(500, 0.12); setTimeout(() => beep(250, 0.2), 
 export function menuClickSound() { beep(620, 0.08); }
 export function settingClickSound() { beep(580, 0.06); }
 
+function playMetallicTone(freq, startTime, duration, volume = 0.35, type = 'triangle') {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+  osc.connect(gain);
+  gain.connect(masterCompressor);
+
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.linearRampToValueAtTime(volume, startTime + 0.006);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.01);
+}
+
+// 💰 1. MAIN GOLD COIN CHIME (TING-CHING!)
+export function coinSound() {
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+
+    // First bright metallic strike (B5 + B6)
+    playMetallicTone(987.77, now, 0.14, 0.38, 'triangle');
+    playMetallicTone(1975.53, now, 0.12, 0.22, 'sine');
+
+    // Second ringing gold chime (E6 + E7 + sparkle)
+    const t2 = now + 0.085;
+    playMetallicTone(1318.51, t2, 0.32, 0.48, 'triangle');
+    playMetallicTone(2637.02, t2, 0.26, 0.28, 'sine');
+    playMetallicTone(3951.07, t2, 0.16, 0.12, 'sine');
+  } catch (e) {}
+}
+
+// 🪙 2. FAST COIN COUNTING TICK (Lobby Roll-Up)
+export function coinTickSound(step = 0) {
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const baseFreq = Math.min(1150 + step * 75, 2200);
+
+    playMetallicTone(baseFreq, now, 0.07, 0.3, 'triangle');
+    playMetallicTone(baseFreq * 2, now, 0.055, 0.15, 'sine');
+  } catch (e) {}
+}
+
+// ✨ 3. COIN PILL TAP CLINK
+export function coinTapSound() {
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+
+    playMetallicTone(1396.91, now, 0.18, 0.34, 'triangle');
+    playMetallicTone(2793.83, now, 0.14, 0.18, 'sine');
+  } catch (e) {}
+}
+
 export function resumeAudio() {
   try { audioCtx.resume && audioCtx.resume(); } catch (e) {}
   document.removeEventListener('touchstart', resumeAudio);
