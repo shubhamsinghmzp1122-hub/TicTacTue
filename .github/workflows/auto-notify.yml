@@ -1,0 +1,42 @@
+name: Auto Send Game Update Notification
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'update.json'
+
+jobs:
+  send-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Send OneSignal Push to All Players
+        env:
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+        run: |
+          TITLE=$(jq -r '.title' update.json)
+          MESSAGE=$(jq -r '.message' update.json)
+          URL=$(jq -r '.url' update.json)
+
+          PAYLOAD=$(jq -n \
+            --arg app_id "$ONESIGNAL_APP_ID" \
+            --arg title "$TITLE" \
+            --arg message "$MESSAGE" \
+            --arg url "$URL" \
+            '{
+              app_id: $app_id,
+              target_channel: "push",
+              included_segments: ["Total Subscriptions"],
+              headings: { en: $title },
+              contents: { en: $message },
+              url: $url
+            }')
+
+          curl -sS -X POST "https://api.onesignal.com/notifications" \
+            -H "Authorization: Key $ONESIGNAL_API_KEY" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d "$PAYLOAD"
