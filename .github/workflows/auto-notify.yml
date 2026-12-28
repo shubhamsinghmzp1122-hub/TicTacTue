@@ -26,7 +26,7 @@ jobs:
           payload = {
               "app_id": os.environ["ONESIGNAL_APP_ID"].strip(),
               "target_channel": "push",
-              "included_segments": ["Total Subscriptions"],
+              "included_segments": ["Total Users"],
               "headings": {"en": data["title"]},
               "contents": {"en": data["message"]},
               "url": data["url"]
