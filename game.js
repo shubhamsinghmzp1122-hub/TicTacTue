@@ -20,6 +20,9 @@ import { getRankBadge, formatRankHTML } from "./js/badges.js";
 
 import { setupOfflineController, setOfflineMode, isOfflineActive } from "./js/offline.js";
 
+import { getCoins, setCoins, addCoins, resetCoins, getMatchCoinReward, updateCoinUI, resetMatchRewardFlag, isMatchRewarded, markMatchRewarded } from "./js/coins.js";
+
+import { setupSkins, initSavedUiSkin } from "./js/skins.js";
 
 let isOnline = false; let roomCode = ""; let playerRole = ""; let unsubscribeRoom = null;
 
@@ -195,6 +198,10 @@ setupThemes({
   updateLevelDisplay: () => updateLevelDisplay(),
   drawBoard: () => drawBoard()
 });
+setupSkins({
+  setTheme: (t) => setTheme(t)
+});
+
 setupSocial({
   getPlayerName: () => playerName
 });
@@ -205,15 +212,15 @@ let isFirstMatch = true;
 
 let levelUpMatchCount = 0; let playerLevel = 1; let currentExp = 0; let expToNextLevel = 10; let totalMatchesWon = 0; const BASE_EXP_REQ = 10; let playerName = "GUEST";
 
-function loadGameData() { const data = localStorage.getItem('tictactoe_player_data'); if (data) { const loadedData = JSON.parse(data); playerLevel = loadedData.level || 1; currentExp = loadedData.exp || 0; totalMatchesWon = loadedData.matchesWon || 0; playerName = loadedData.name || "GUEST"; calculateNextLevelRequirement(); } else { saveGameData(); } updateLevelDisplay(); }
+function loadGameData() { const data = localStorage.getItem('tictactoe_player_data'); if (data) { const loadedData = JSON.parse(data); playerLevel = loadedData.level || 1; currentExp = loadedData.exp || 0; totalMatchesWon = loadedData.matchesWon || 0; playerName = loadedData.name || "GUEST"; setCoins(loadedData.coins || 0); calculateNextLevelRequirement(); } else { setCoins(0); saveGameData(); } updateLevelDisplay(); }
 
 function saveGameData() { 
     calculateNextLevelRequirement(); 
-    const dataToSave = { level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, name: playerName }; 
+    const dataToSave = { level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, name: playerName, coins: getCoins() }; 
     localStorage.setItem('tictactoe_player_data', JSON.stringify(dataToSave)); 
     if (!isOfflineActive() && navigator.onLine && auth && auth.currentUser) {
         updateDoc(doc(db, "users", auth.currentUser.uid), {
-            level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, playerName: playerName
+            level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, playerName: playerName, coins: getCoins()
         }).then(() => {
             localStorage.removeItem('offline_sync_pending');
         }).catch(e => {
@@ -228,8 +235,7 @@ function saveGameData() {
 function calculateNextLevelRequirement() { expToNextLevel = BASE_EXP_REQ * playerLevel; }
 function gainExperience(amount) { currentExp += amount; while (currentExp >= expToNextLevel) { currentExp -= expToNextLevel; playerLevel++; calculateNextLevelRequirement(); } saveGameData(); updateLevelDisplay(); }
 function updateLevelDisplay() { if (levelInfoText) { levelInfoText.textContent = `Level: ${playerLevel}`; levelProgressFill.style.width = `${(currentExp / expToNextLevel) * 100}%`; if (currentExp / expToNextLevel > 0.8) { levelProgressFill.style.background = 'linear-gradient(90deg, #00ffff, #ffffff)'; } else { levelProgressFill.style.background = 'linear-gradient(90deg, #00ffff, #ff00ff)'; } } }
-function updateLevelSystemInLobby() { if (lobby.style.display === 'flex') { levelContainer.style.display = 'block'; updateLevelDisplay(); } else { levelContainer.style.display = 'none'; } }
-document.getElementById('resetModeScoreBtn').onclick = () => { if(confirm("Are you sure you want to reset ALL Player Progress?")) { localStorage.removeItem('tictactoe_player_data'); playerLevel = 1; currentExp = 0; totalMatchesWon = 0; loadGameData(); alert("Player Progress reset!"); menuClickSound(); } };
+function updateLevelSystemInLobby() { if (lobby.style.display === 'flex') { levelContainer.style.display = 'block'; updateLevelDisplay(); updateCoinUI(); } else { levelContainer.style.display = 'none'; } }
 
 async function handleCellClick(i, e) {
     if (board[i] !== "" || checkWinner()) return;
@@ -329,22 +335,22 @@ function makeMove(i, e){
   if(vsAI && currentPlayer==='X') { aiMoveSound(); setTimeout(aiMove,350); }
 }
 
-// ⭐ NAYA XP SYSTEM LOGIC ⭐
+// ⭐ XP + COIN SYSTEM LOGIC (PHASE 1) ⭐
 function awardXP(outcome) {
+    if (isMatchRewarded()) return { earnedXP: 0, earnedCoins: 0 };
+    markMatchRewarded();
+
     let earnedXP = 0;
 
     if (isOnline) {
-        // Any Online Mode (Create, Join, Random)
         if (outcome === 'win') earnedXP = 12;
         else if (outcome === 'draw') earnedXP = 6;
         else if (outcome === 'lose') earnedXP = 2;
     } else if (isLevelUpMode) {
-        // Level Up Mode
         if (outcome === 'win') earnedXP = 8;
         else if (outcome === 'draw') earnedXP = 5;
         else if (outcome === 'lose') earnedXP = 2;
     } else if (vsAI) {
-        // Single Player AI Modes
         if (aiLevel === 'easy') {
             if (outcome === 'win') earnedXP = 3;
             else if (outcome === 'draw') earnedXP = 2;
@@ -354,48 +360,59 @@ function awardXP(outcome) {
             else if (outcome === 'draw') earnedXP = 3;
             else if (outcome === 'lose') earnedXP = 1;
         } else if (aiLevel === 'hard') {
-            // Added logic for Hard mode
             if (outcome === 'win') earnedXP = 6;
             else if (outcome === 'draw') earnedXP = 4;
             else if (outcome === 'lose') earnedXP = 2;
         } else if (aiLevel === 'ultrahard') {
-            if (outcome === 'win') {
-                // Secret Easter Egg: +1 Full Level Up
-                earnedXP = expToNextLevel; 
-            }
+            if (outcome === 'win') earnedXP = expToNextLevel;
             else if (outcome === 'draw') earnedXP = 5;
             else if (outcome === 'lose') earnedXP = 1;
         }
     } else {
-        // Local Multiplayer (0 XP to prevent cheating)
-        earnedXP = 0; 
+        earnedXP = 0;
     }
 
-    // Agar XP 0 se zyada hai, toh add karo aur toast dikhao
+    const earnedCoins = getMatchCoinReward({ isOnline, isLevelUpMode, vsAI, aiLevel, outcome });
+
+    if (earnedCoins > 0) {
+        addCoins(earnedCoins);
+    }
+
     if (earnedXP > 0) {
         gainExperience(earnedXP);
+    } else if (earnedCoins > 0) {
+        saveGameData();
+    }
+
+    if (earnedCoins > 0 && earnedXP > 0) {
+        if (outcome === 'win') showToast(`🎉 +${earnedCoins} 🪙  |  +${earnedXP} XP`);
+        else if (outcome === 'draw') showToast(`🤝 +${earnedCoins} 🪙  |  +${earnedXP} XP`);
+        else showToast(`😢 +${earnedCoins} 🪙  |  +${earnedXP} XP`);
+    } else if (earnedCoins > 0) {
+        showToast(`🪙 +${earnedCoins} Coins Earned!`);
+    } else if (earnedXP > 0) {
         if (outcome === 'win') showToast(`🎉 +${earnedXP} XP Earned!`);
         else if (outcome === 'draw') showToast(`🤝 +${earnedXP} XP for Trying!`);
         else showToast(`😢 +${earnedXP} XP (Try Again)`);
     }
+
+    return { earnedXP, earnedCoins };
 }
 
 function handleWin(winner) {
     if (winner === 'O') scoreO++;
     else scoreX++;
     
-    // --- NAYA XP & REAL WIN TRIGGER ---
     let outcome = "lose";
     if (isOnline) {
         if (winner === playerRole) outcome = "win";
     } else if (vsAI) {
-        if (winner === 'O') outcome = "win"; // Player humesha 'O' hota hai offline me
+        if (winner === 'O') outcome = "win";
     }
-    if (outcome === "win") {
+    if (!isMatchRewarded() && outcome === "win") {
         totalMatchesWon++;
     }
-    awardXP(outcome);
-    // ----------------------------
+    const { earnedCoins } = awardXP(outcome);
     
     drawWinningLine(winningCombo); 
     if(winner === 'O') winOSound(); else winXSound();
@@ -411,20 +428,20 @@ function handleWin(winner) {
         if (winner === 'O') { winMessage = 'Player O WINNER 🎉'; loseMessage = 'Player X LOSER'; } 
         else { winMessage = 'Player X WINNER 🎉'; loseMessage = 'Player O LOSER'; }
     }
-    showPopup(winMessage, loseMessage); 
+    showPopup(winMessage, loseMessage, earnedCoins); 
 }
 
 function handleDraw() { 
-    // --- NAYA XP TRIGGER ---
-    awardXP("draw");
-    // -----------------------
+    const { earnedCoins } = awardXP("draw");
     
     drawSound(); 
-    setTimeout(()=> showPopup("DRAW!", ""),400); 
+    setTimeout(()=> showPopup("DRAW!", "", earnedCoins),400); 
 }
 
 window.resetGame = async function(){
+  resetMatchRewardFlag();
   tapSound();
+
     if (isUltimateMode) {
       popup.style.display='none'; 
       resetUltimateGame(true);
@@ -588,8 +605,10 @@ function listenToRoom() {
 
                 if (boardChanged) {
                     if (board.every(x => x === "")) {
+                        resetMatchRewardFlag();
                         // Play Again par Spacetime jaal seedha karo
                         resetSpacetimeOnPlayAgain();
+
                     } else {
                         let movedIndex = -1;
                         for (let idx = 0; idx < 9; idx++) {
@@ -632,7 +651,9 @@ function listenToRoom() {
 
 // ⭐ UPDATED START GAME (Chat Box show/hide) ⭐
 function startGame(selectedMode){
+resetMatchRewardFlag();
 isInfiniteMode = selectedMode.includes("INFINITE");
+
   movesO = [];
   movesX = [];
 
@@ -641,7 +662,8 @@ isInfiniteMode = selectedMode.includes("INFINITE");
 pauseDownloadForMatch();
 
   if (isLevelUpMode) { modeTitle.innerHTML = 'LEVEL UP MODE'; } else { modeTitle.innerHTML = selectedMode; }
-  document.getElementById('resetModeScoreBtn').style.display = 'none'; updateLevelSystemInLobby(); 
+   updateLevelSystemInLobby();
+
   isLevelUpMode = (selectedMode.includes("LEVEL UP MODE")); if (isLevelUpMode) levelUpMatchCount = 0; 
     
         if (isUltimateMode) {
@@ -943,8 +965,8 @@ cleanupVfxOnLobby();
     }
 
     scoreO = 0; scoreX = 0; isLevelUpMode = false; isUltimateMode = false; vsAI = false; levelUpMatchCount = 0; lobby.style.display='flex'; gameDiv.style.display='none';
-     document.getElementById('ultimateBoard').style.display='none'; board = ["","","","","","","","",""]; winningCombo = []; currentPlayer = "O"; difficultyDiv.style.display='none'; gameDiv.className = 'game-board ' + getCurrentTheme(); document.getElementById('resetModeScoreBtn').style.display = 'block'; 
-    
+     document.getElementById('ultimateBoard').style.display='none'; board = ["","","","","","","","",""]; winningCombo = []; currentPlayer = "O"; difficultyDiv.style.display='none'; gameDiv.className = 'game-board ' + getCurrentTheme();
+ 
     // YEH NAYA CODE ADD KARO:
     popup.style.display = 'none';
     winningLine.style.display = 'none';
@@ -977,12 +999,10 @@ function drawBoard(){
         <span class="cell-text">${val}</span>
     `;
     
-    if (getCurrentTheme() !== 'custom') { 
+    if(val==='O'){ cell.classList.add('cell-o'); cell.style.color='#00ffff'; cell.style.animation='neonBlue 1s infinite alternate'; } 
+    else if(val==='X'){ cell.classList.add('cell-x'); cell.style.color='#ff0000'; cell.style.animation='neonRed 1s infinite alternate'; } 
+    else cell.style.animation='none';
 
-        if(val==='O'){ cell.style.color='#00ffff'; cell.style.animation='neonBlue 1s infinite alternate'; } 
-      else if(val==='X'){ cell.style.color='#ff0000'; cell.style.animation='neonRed 1s infinite alternate'; } 
-      else cell.style.animation='none'; 
-    } 
     if(winningCombo.includes(i)) cell.classList.add('winningCell'); 
     
         // 👇 INFINITE MODE BLINK WARNING 👇
@@ -1007,7 +1027,8 @@ function updateScoreboard(){ scoreboard.innerHTML = isOnline ? '<span style="col
 function checkWinner(){ const winCombos=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for(const [a,b,c] of winCombos){ if(board[a] && board[a]===board[b] && board[a]===board[c]){ winningCombo=[a,b,c]; return board[a]; } } winningCombo=[]; return null; }
 function drawWinningLine(combo){ if(!combo||combo.length!==3) return; const cells=Array.from(boardDiv.querySelectorAll('.cell')); const first=cells[combo[0]], last=cells[combo[2]]; const boardRect=boardDiv.getBoundingClientRect(); const r1=first.getBoundingClientRect(), r2=last.getBoundingClientRect(); const x1=r1.left+r1.width/2-boardRect.left, y1=r1.top+r1.height/2-boardRect.top; const x2=r2.left+r2.width/2-boardRect.left, y2=r2.top+r2.height/2-boardRect.top; const dx=x2-x1, dy=y2-y1; const length=Math.sqrt(dx*dx+dy*dy); const angle=Math.atan2(dy,dx)*(180/Math.PI); const mx=(x1+x2)/2, my=(y1+y2)/2; winningLine.style.width=(length+20)+'px'; winningLine.style.height='10px'; winningLine.style.left=(mx-(length+20)/2)+'px'; winningLine.style.top=(my-5)+'px'; winningLine.style.transform=`rotate(${angle}deg)`; winningLine.style.display='block'; }
 
-function showPopup(winMsg, loseMsg){ popup.style.display='flex'; let contentHTML = `<div class="win-msg">${winMsg}</div>`; if (loseMsg && loseMsg !== "") { contentHTML += `<div class="lose-msg">${loseMsg}</div>`; } winnerText.innerHTML = contentHTML; const playBtn = document.getElementById('playAgainBtn'); if(playBtn) { playBtn.disabled = true; playBtn.style.opacity = '0.5'; playBtn.innerText = "Wait... ⏳"; setTimeout(() => { playBtn.disabled = false; playBtn.style.opacity = '1'; playBtn.innerText = "Play Again"; }, 2000); } }
+function showPopup(winMsg, loseMsg, earnedCoins = 0){ popup.style.display='flex'; let contentHTML = `<div class="win-msg">${winMsg}</div>`; if (loseMsg && loseMsg !== "") { contentHTML += `<div class="lose-msg">${loseMsg}</div>`; } if (earnedCoins > 0) { contentHTML += `<div class="coin-reward-badge"><svg class="gold-coin-svg" width="24" height="24" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14.5" fill="#ffd700" stroke="#fff3a0" stroke-width="1.5"/><circle cx="16" cy="16" r="11" fill="#f5a600" stroke="#9e5b00" stroke-width="1"/><path d="M16 9.5L17.9 13.7L22.5 14.2L19 17.3L20 21.8L16 19.4L12 21.8L13 17.3L9.5 14.2L14.1 13.7L16 9.5Z" fill="#fff7c2"/></svg><span>+${earnedCoins}</span></div>`; }
+ winnerText.innerHTML = contentHTML; const playBtn = document.getElementById('playAgainBtn'); if(playBtn) { playBtn.disabled = true; playBtn.style.opacity = '0.5'; playBtn.innerText = "Wait... ⏳"; setTimeout(() => { playBtn.disabled = false; playBtn.style.opacity = '1'; playBtn.innerText = "Play Again"; }, 2000); } }
 
 function createParticle() { const particle = document.createElement('div'); particle.classList.add('particle'); const size = Math.random() * 4 + 1; const duration = Math.random() * 4 + 3; const left = Math.random() * 100; const top = Math.random() * 100; const delay = Math.random() * -duration; particle.style.width = `${size}px`; particle.style.height = `${size}px`; particle.style.left = `${left}vw`; particle.style.top = `${top}vh`; particle.style.animationDuration = `${duration}s`; particle.style.animationDelay = `${delay}s`; particle.style.opacity = Math.random() * 0.5 + 0.3; particle.addEventListener('animationend', () => { particle.remove(); createParticle(); }); particleContainer.appendChild(particle); }
 
@@ -1028,12 +1049,15 @@ async function syncOfflineProgressToCloud() {
         const cloudWins = cloud.matchesWon || 0;
         const cloudLevel = cloud.level || 1;
         const cloudExp = cloud.exp || 0;
+        const cloudCoins = cloud.coins || 0;
+        const localCoins = getCoins();
 
         const needsSync =
             localStorage.getItem('offline_sync_pending') === 'true' ||
             totalMatchesWon > cloudWins ||
             playerLevel > cloudLevel ||
-            (playerLevel === cloudLevel && currentExp > cloudExp);
+            (playerLevel === cloudLevel && currentExp > cloudExp) ||
+            localCoins > cloudCoins;
 
         if (needsSync) {
             const finalLevel = Math.max(playerLevel, cloudLevel);
@@ -1041,24 +1065,32 @@ async function syncOfflineProgressToCloud() {
             const finalExp = (playerLevel > cloudLevel)
                 ? currentExp
                 : (playerLevel === cloudLevel ? Math.max(currentExp, cloudExp) : cloudExp);
+            const finalCoins = Math.max(localCoins, cloudCoins);
 
             playerLevel = finalLevel;
             totalMatchesWon = finalWins;
             currentExp = finalExp;
+            setCoins(finalCoins);
             calculateNextLevelRequirement();
 
             localStorage.setItem('tictactoe_player_data', JSON.stringify({
-                level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, name: playerName
+                level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, name: playerName, coins: finalCoins
             }));
 
             await updateDoc(userDocRef, {
                 level: playerLevel,
                 exp: currentExp,
                 matchesWon: totalMatchesWon,
-                playerName: playerName
+                playerName: playerName,
+                coins: finalCoins
             });
             localStorage.removeItem('offline_sync_pending');
             updateLevelDisplay();
+        } else if (cloudCoins > localCoins) {
+            setCoins(cloudCoins);
+            localStorage.setItem('tictactoe_player_data', JSON.stringify({
+                level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, name: playerName, coins: cloudCoins
+            }));
         }
     } catch (e) {
         console.log("Offline Sync Error:", e);
@@ -1275,7 +1307,10 @@ function finishLoadingSequence(enteredOffline = false) {
             loadingOverlay.style.display = 'none'; 
             lobby.style.display = 'flex'; 
             updateLevelSystemInLobby(); 
+            window._keepingUiSkin = true;
             setTheme('default'); 
+            window._keepingUiSkin = false;
+            initSavedUiSkin();
 
             if (enteredOffline || !navigator.onLine || isOfflineActive()) {
                 setOfflineMode(true, true);
@@ -1326,11 +1361,14 @@ function initializePlayerAuth() {
                         const cloudWins = cloud.matchesWon || 0;
                         const cloudLevel = cloud.level || 1;
                         const cloudExp = cloud.exp || 0;
+                        const cloudCoins = cloud.coins || 0;
+                        const localCoins = getCoins();
                         const needsSync =
                             localStorage.getItem('offline_sync_pending') === 'true' ||
                             totalMatchesWon > cloudWins ||
                             playerLevel > cloudLevel ||
-                            (playerLevel === cloudLevel && currentExp > cloudExp);
+                            (playerLevel === cloudLevel && currentExp > cloudExp) ||
+                            localCoins > cloudCoins;
 
                         const updates = {};
                         if (getMyCountry() && getMyCountry() !== "EARTH") {
@@ -1342,18 +1380,26 @@ function initializePlayerAuth() {
                             currentExp = (playerLevel > cloudLevel)
                                 ? currentExp
                                 : (playerLevel === cloudLevel ? Math.max(currentExp, cloudExp) : cloudExp);
+                            const finalCoins = Math.max(localCoins, cloudCoins);
+                            setCoins(finalCoins);
                             calculateNextLevelRequirement();
 
                             updates.level = playerLevel;
                             updates.matchesWon = totalMatchesWon;
                             updates.exp = currentExp;
                             updates.playerName = playerName;
+                            updates.coins = finalCoins;
 
                             localStorage.setItem('tictactoe_player_data', JSON.stringify({
-                                level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, name: playerName
+                                level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, name: playerName, coins: finalCoins
                             }));
                             localStorage.removeItem('offline_sync_pending');
                             updateLevelDisplay();
+                        } else if (cloudCoins > localCoins) {
+                            setCoins(cloudCoins);
+                            localStorage.setItem('tictactoe_player_data', JSON.stringify({
+                                level: playerLevel, exp: currentExp, matchesWon: totalMatchesWon, name: playerName, coins: cloudCoins
+                            }));
                         }
                         if (Object.keys(updates).length > 0) {
                             await updateDoc(userDocRef, updates).catch(e => console.log(e));
@@ -1366,6 +1412,7 @@ function initializePlayerAuth() {
                             level: playerLevel,
                             matchesWon: totalMatchesWon,
                             exp: currentExp,
+                            coins: getCoins(),
                             country: getMyCountry() || "EARTH",
                             createdAt: serverTimestamp()
                         });
