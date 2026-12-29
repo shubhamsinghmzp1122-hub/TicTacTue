@@ -29,8 +29,10 @@ jobs:
               "included_segments": ["Total Users"],
               "headings": {"en": data["title"]},
               "contents": {"en": data["message"]},
-              "url": data["url"]
+              "url": data["url"],
+              "ttl": 2419200
           }
+
 
           if data.get("icon"):
               payload["chrome_web_icon"] = data["icon"]
