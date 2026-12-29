@@ -32,6 +32,18 @@ jobs:
               "url": data["url"]
           }
 
+          if data.get("icon"):
+              payload["chrome_web_icon"] = data["icon"]
+
+          if data.get("image"):
+              payload["chrome_web_image"] = data["image"]
+
+          if data.get("badge"):
+              payload["chrome_web_badge"] = data["badge"]
+
+          if data.get("buttons"):
+              payload["web_buttons"] = data["buttons"]
+
           with open("payload.json", "w", encoding="utf-8") as f:
               json.dump(payload, f)
 
