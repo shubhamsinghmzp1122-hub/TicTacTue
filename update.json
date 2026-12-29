@@ -1,6 +1,21 @@
 {
-  "version": "1.3",
-  "title": "Tic Tac Toe — Naya Update!",
-  "message": "Naye UI Skins aur features live ho gaye hain. Abhi khel kar dekho!",
-  "url": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/"
+  "version": "1.4",
+  "title": "🔥 Naya Update Live!",
+  "message": "Naye UI skins aur smoother gameplay ab ready hain. Abhi khel kar dekho!",
+  "url": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/",
+  "icon": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/icon-512.png",
+  "image": "",
+  "badge": "",
+  "buttons": [
+    {
+      "id": "play-now",
+      "text": "▶ Play Now",
+      "url": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/"
+    },
+    {
+      "id": "new-skins",
+      "text": "✨ New Skins",
+      "url": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/"
+    }
+  ]
 }
