@@ -1,11 +1,11 @@
 {
-  "version": "2.4",
+  "version": "2.5",
   "title": "🔥 Naya Update Live!",
   "message": "Naye UI skins aur smoother gameplay ab ready hain. Abhi khel kar dekho!",
   "url": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/",
   "icon": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/icon-512.png",
   "image": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/notify-banner.png",
-  "badge": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/badge.png",
+  "badge": "https://shubhamsinghmzp1122-hub.github.io/TicTacTue/badge.png?v=2",
   "buttons": [
     {
       "id": "play-now",
