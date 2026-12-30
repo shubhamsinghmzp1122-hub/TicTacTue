@@ -1,0 +1,5 @@
+*.png export-ignore
+*.PNG export-ignore
+*.mp4 export-ignore
+*.MP4 export-ignore
+.gitattributes export-ignore
