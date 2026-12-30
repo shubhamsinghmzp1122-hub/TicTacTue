@@ -1420,6 +1420,8 @@ function initializePlayerAuth() {
                         localStorage.removeItem('offline_sync_pending');
                     }
 
+                await set(ref(rtdb, '/owners/' + getMyUID()), user.uid).catch(() => {});
+
                 const myStatusRef = ref(rtdb, '/status/' + getMyUID());
                 onValue(ref(rtdb, '.info/connected'), (snap) => {
                     if (snap.val() === true) {
