@@ -1,6 +1,8 @@
 import { doc, setDoc, updateDoc, getDoc, onSnapshot, deleteDoc, collection, addDoc, serverTimestamp, query, where, getDocs, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+import { ref, onValue, onDisconnect, set, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+
 import { signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
-import { ref, onValue, onDisconnect, set } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
 import { db, auth, rtdb } from "./js/firebase.js";
 
@@ -34,8 +36,13 @@ window.pc = pc; window.localStream = localStream;
 // ⭐ UPDATE PRESENCE HELPER ⭐
 window.updateMyPresence = function(state) {
     if (getMyUID() && getMyUID() !== "LOADING...") {
-    set(ref(rtdb, '/status/' + getMyUID()), state);
-}
+        const statusRef = ref(rtdb, '/status/' + getMyUID());
+        if (state === 'offline') {
+            remove(statusRef).catch(() => {});
+        } else {
+            set(statusRef, state).catch(() => {});
+        }
+    }
 };
 
 // ⭐ TOAST NOTIFICATION HELPER ⭐
@@ -1403,32 +1410,57 @@ function initializePlayerAuth() {
                         }
                         if (Object.keys(updates).length > 0) {
                             await updateDoc(userDocRef, updates).catch(e => console.log(e));
+                }
+                    
+                } else {
+                        let newGameUID = "";
+                        for (let attempt = 0; attempt < 15; attempt++) {
+                            const candidateUID = Math.floor(10000 + Math.random() * 90000).toString();
+                            const uidCheckSnap = await getDocs(
+                                query(collection(db, "users"), where("gameUID", "==", candidateUID), limit(1))
+                            );
+                            if (!uidCheckSnap.empty) continue;
+
+                            try {
+                                await set(ref(rtdb, '/owners/' + candidateUID), user.uid);
+                                newGameUID = candidateUID;
+                                break;
+                            } catch (e) {
+                                const errText = String((e && (e.code || e.message)) || "").toUpperCase();
+                                if (errText.includes("PERMISSION_DENIED")) {
+                                    continue;
+                                }
+                                throw e;
+                            }
                         }
-                    } else {
-                        let newGameUID = Math.floor(10000 + Math.random() * 90000).toString();
-                        await setDoc(userDocRef, {
-                            gameUID: newGameUID,
-                            playerName: playerName,
-                            level: playerLevel,
-                            matchesWon: totalMatchesWon,
-                            exp: currentExp,
-                            coins: getCoins(),
-                            country: getMyCountry() || "EARTH",
-                            createdAt: serverTimestamp()
-                        });
-                        setMyUID(newGameUID);
-                        localStorage.removeItem('offline_sync_pending');
-                    }
+                        if (!newGameUID) {
+                            throw new Error("UID_GENERATION_FAILED");
+                        }
+
+                await setDoc(userDocRef, {
+                gameUID: newGameUID,
+                 playerName: playerName,
+                level: playerLevel,
+                 matchesWon: totalMatchesWon,
+                exp: currentExp,
+                coins: getCoins(),
+                country: getMyCountry() || "EARTH",
+                 createdAt: serverTimestamp()
+                });
+                setMyUID(newGameUID);
+                 localStorage.removeItem('offline_sync_pending');
+                }
 
                 await set(ref(rtdb, '/owners/' + getMyUID()), user.uid).catch(() => {});
 
                 const myStatusRef = ref(rtdb, '/status/' + getMyUID());
                 onValue(ref(rtdb, '.info/connected'), (snap) => {
                     if (snap.val() === true) {
-                        onDisconnect(myStatusRef).set("offline").then(() => {
-                            updateMyPresence(gameDiv.style.display === 'flex' ? 'busy' : 'online');
-                        });
-                    }
+            onDisconnect(myStatusRef).remove().then(() => {
+            updateMyPresence(gameDiv.style.display === 'flex' ? 'busy' : 'online');
+            });
+
+                }
                 });
                 listenForInvites(); 
                 
