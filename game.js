@@ -26,6 +26,8 @@ import { getCoins, setCoins, addCoins, resetCoins, getMatchCoinReward, updateCoi
 
 import { setupSkins, initSavedUiSkin } from "./js/skins.js";
 
+import { setupWakeLock, setWakeLockMatchState } from "./js/wakelock.js";
+
 let isOnline = false; let roomCode = ""; let playerRole = ""; let unsubscribeRoom = null;
 
 let pc = null, localStream = null;
@@ -70,6 +72,7 @@ async function startVoiceChat(isCreator) {
             if (isOnline) {
                 document.getElementById('disconnectModal').style.display = 'flex';
                 isOnline = false;
+                setWakeLockMatchState('lobby');
                 if (roomCode !== "") {
                     try { updateDoc(doc(db, "rooms", roomCode), { status: "disconnected" }); } catch(e) {}
                 }
@@ -212,6 +215,7 @@ setupSkins({
 setupSocial({
   getPlayerName: () => playerName
 });
+setupWakeLock();
 
 let lastForcedIndex = -1;
 let offlineStartingTurn = 'O';
@@ -562,6 +566,7 @@ function listenToRoom() {
             if (isOnline) { 
                 document.getElementById('disconnectModal').style.display = 'flex'; 
                 isOnline = false; 
+                setWakeLockMatchState('lobby');
             } 
             return;
         }
@@ -702,6 +707,7 @@ pauseDownloadForMatch();
   sun.style.display = 'none';
   
   updateMyPresence('busy');
+setWakeLockMatchState(isOnline ? 'online' : 'offline');
 
     // REPLACE WITH THIS:
      if (isOnline) {
@@ -947,7 +953,8 @@ resumeDownloadInLobby();
 
     isBlitzMode = false;
     window.stopBlitzTimer();
-
+    setWakeLockMatchState('lobby');
+    
     // 🌟 FIX: LOBBY ME AATE HI GLOBAL CANVAS CLEAR AUR MEMORY FREE KARO 🌟
 
 cleanupVfxOnLobby();
