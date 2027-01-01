@@ -1,4 +1,5 @@
 import { menuClickSound, settingClickSound } from "./audio.js";
+import { setWakeLockDownloading } from "./wakelock.js";
 
 let themeHooks = {};
 export function setupThemes(hooks) {
@@ -52,6 +53,7 @@ let isDownloadPaused = false;
 window.autoPausedForMatch = false; // naya push system
 let currentDownloadIndex = 0;
 let totalFilesCount = 52;
+let activeDownloadRunId = 0;
 
 // 1. Queue Builder
 function buildDownloadQueue() {
@@ -127,7 +129,9 @@ async function startLiveThemeDownload() {
     pauseBtn.style.display = 'block';
     pauseBtn.innerText = "⏸️ PAUSE";
     resetBtn.style.display = 'block';
-
+    
+    const runId = ++activeDownloadRunId;
+    setWakeLockDownloading(true);
     try {
         const cache = await caches.open(CACHE_NAME);
 
@@ -189,9 +193,12 @@ async function startLiveThemeDownload() {
             btn.style.display = 'block';
             btn.innerText = "▶️ RESUME";
         }
+    } finally {
+        if (runId === activeDownloadRunId) {
+            setWakeLockDownloading(false);
+        }
     }
 }
-
 // 4. INSTANT PAUSE BUTTON LOGIC
 document.getElementById('pauseDownloadPackBtn').onclick = () => {
     settingClickSound();
